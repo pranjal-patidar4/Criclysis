@@ -1,0 +1,326 @@
+/* Main Sidebar */
+
+.app-sidebar {
+  width: 225px;
+  min-width: 225px;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #101b55, #172b70, #203d91);
+  color: white;
+  padding: 25px 15px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 18px rgba(16, 27, 85, 0.12);
+}
+
+/* Brand */
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 8px 30px;
+}
+
+.sidebar-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #6385ff, #8a6cff);
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.sidebar-brand h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+  color: white;
+}
+
+.sidebar-brand span {
+  color: #b8c7f4;
+  font-size: 11px;
+}
+
+/* Menu */
+
+.sidebar-label {
+  color: #8fa5e0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  color: #d5def7;
+  text-decoration: none;
+  font-size: 14px;
+  transition: 0.2s ease;
+}
+
+.sidebar-link span {
+  width: 20px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.sidebar-link:hover {
+  background: #4669df;
+  color: white;
+}
+
+.sidebar-link.active {
+  background: linear-gradient(90deg, #4669df, #647cf0);
+  color: white;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.15);
+}
+
+/* Bottom Section */
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+.sidebar-logout {
+  width: 100%;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.13);
+  border-radius: 30px;
+  background: transparent;
+  color: #f2dede;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sidebar-logout:hover {
+  background: rgba(231, 76, 60, 0.2);
+}
+
+.sidebar-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 13px 0;
+}
+
+.sidebar-footer {
+  margin-top: 5px;
+  padding: 15px 10px 5px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.sidebar-footer strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.sidebar-footer p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+/* Mobile Menu Buttons - Hidden on Desktop */
+
+.mobile-menu-toggle,
+.mobile-menu-close,
+.mobile-sidebar-overlay {
+  display: none;
+}
+
+/* Mobile Sidebar */
+
+@media (max-width: 768px) {
+
+  @media (max-width: 768px) {
+  .mobile-menu-toggle {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 58px;
+    box-sizing: border-box;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    padding-left: 20px;
+    border: none;
+    border-radius: 0;
+    background: #172b70;
+    z-index: 1001;
+  }
+
+  .hamburger-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hamburger-lines span {
+    display: block;
+    width: 23px;
+    height: 2px;
+    background: white;
+    border-radius: 5px;
+  }
+
+  .menu-button-label {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}
+
+
+  .mobile-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1090;
+    border: none;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .app-sidebar {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    width: 100%;
+    min-width: 0;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    padding: 25px 22px;
+    box-sizing: border-box;
+  }
+
+  .app-sidebar.mobile-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-brand {
+    padding: 5px 8px 30px;
+  }
+
+  .mobile-menu-close {
+    display: flex;
+    margin-left: auto;
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 19px;
+    cursor: pointer;
+  }
+
+  .sidebar-label {
+    padding: 10px 12px;
+  }
+
+  .sidebar-nav {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .sidebar-link {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding: 16px;
+    font-size: 15px;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 25px;
+    padding-bottom: 15px;
+  }
+
+  .sidebar-logout {
+    padding: 15px;
+    font-size: 15px;
+  }
+
+  .sidebar-divider {
+    margin: 18px 0;
+  }
+
+  .sidebar-footer {
+    padding: 15px 10px 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-menu-toggle {
+    display: flex !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 58px;
+    padding: 0 20px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    background: #172b70;
+    border: none;
+    border-radius: 0;
+    z-index: 1200;
+    cursor: pointer;
+  }
+
+  .hamburger-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hamburger-lines span {
+    display: block;
+    width: 23px;
+    height: 2px;
+    background: white;
+    border-radius: 5px;
+  }
+
+  .menu-button-label {
+    color: white !important;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}

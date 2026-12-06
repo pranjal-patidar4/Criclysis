@@ -1,0 +1,372 @@
+/* Main Page */
+
+.players-page {
+  padding: 30px;
+  background: #f5f7fc;
+  min-height: 100vh;
+}
+
+/* Blue Header */
+
+.players-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 150px;
+  padding: 30px 35px;
+  margin-bottom: 28px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #1f4498, #628ced);
+  color: white;
+  box-shadow: 0 5px 15px rgba(36, 86, 199, 0.15);
+  overflow: hidden;
+}
+
+.players-header-content {
+  position: relative;
+  z-index: 1;
+}
+
+.players-tag {
+  color: #dce7ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.players-header h1 {
+  color: white;
+  font-size: 28px;
+  font-weight: 800;
+  margin: 10px 0 8px;
+}
+
+.players-header p {
+  color: #e5edff;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Cricket Header Logo */
+
+.players-header-logo {
+  width: 145px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+  flex-shrink: 0;
+}
+
+.cricket-logo-circle {
+  width: 105px;
+  height: 105px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #ffffff, #dce8ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 8px 22px rgba(10, 30, 80, 0.25);
+  transform: rotate(-8deg);
+}
+
+.cricket-logo-circle svg {
+  width: 65px;
+  height: 65px;
+  color: #2456c7;
+}
+
+.cricket-logo-ball {
+  position: absolute;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffcf45, #ff642d);
+  border: 3px solid white;
+  right: -7px;
+  top: -7px;
+}
+
+/* Statistics */
+
+.players-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.player-stat-card {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px solid #e9edf6;
+  box-shadow: 0 4px 15px rgba(30, 55, 100, 0.04);
+}
+
+.player-stat-card span {
+  color: #78859c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.player-stat-card h2 {
+  color: #244da8;
+  font-size: 27px;
+  margin: 10px 0 5px;
+  font-weight: 800;
+}
+
+.player-stat-card p {
+  color: #9aa5b7;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* Players Section */
+
+.players-list-section {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid #7799f6;
+  box-shadow: 0 4px 15px rgba(30, 55, 100, 0.04);
+}
+
+.players-section-heading {
+  margin-bottom: 22px;
+}
+
+.players-section-heading h2 {
+  color: #172554;
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.players-section-heading p {
+  color: #8a96a9;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Search and Filter */
+
+.players-filters {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 25px;
+}
+
+.players-filters input,
+.players-filters select {
+  height: 43px;
+  padding: 0 14px;
+  border: 1px solid #e0e6f0;
+  border-radius: 9px;
+  background: #fbfcff;
+  color: #334155;
+  outline: none;
+  font-size: 13px;
+}
+
+.players-filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+.players-filters select {
+  min-width: 170px;
+}
+
+.players-filters input:focus,
+.players-filters select:focus {
+  border-color: #4169cf;
+  box-shadow: 0 0 0 3px rgba(65, 105, 207, 0.09);
+}
+
+/* Player Cards */
+
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.player-card {
+  padding: 20px;
+  border: 1px solid #e8edf6;
+  border-radius: 13px;
+  background: #ffffff;
+  transition: 0.25s ease;
+}
+
+.player-card:hover {
+  transform: translateY(-4px);
+  border-color: #b9c9f0;
+  box-shadow: 0 8px 22px rgba(40, 70, 140, 0.09);
+}
+
+.player-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 17px;
+}
+
+/* Different Player Colours */
+
+.player-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 5px 12px rgba(49, 88, 187, 0.2);
+}
+
+/* Country Flags */
+
+.player-country-flag {
+  width: 32px;
+  height: 23px;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* Player Information */
+
+.player-card h3 {
+  color: #1e293b;
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 0 5px;
+}
+
+.player-country {
+  color: #8491a7;
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+
+.player-role {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: #edf2ff;
+  color: #3158bb;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Player Statistics */
+
+.player-card-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #edf0f6;
+  margin-top: 18px;
+  padding-top: 15px;
+}
+
+.player-card-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.player-card-stats strong {
+  color: #263c70;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.player-card-stats span {
+  color: #94a0b2;
+  font-size: 11px;
+}
+
+/* Empty Search Result */
+
+.no-players {
+  text-align: center;
+  padding: 30px;
+  color: #8491a7;
+  font-size: 14px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1000px) {
+  .players-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .players-page {
+    padding: 18px;
+  }
+
+  .players-header {
+    padding: 22px;
+    min-height: 130px;
+  }
+
+  .players-header h1 {
+    font-size: 23px;
+  }
+
+  .players-header p {
+    font-size: 12px;
+  }
+
+  .players-header-logo {
+    width: 80px;
+    height: 80px;
+    margin-right: 0;
+  }
+
+  .cricket-logo-circle {
+    width: 65px;
+    height: 65px;
+    border-radius: 19px;
+  }
+
+  .cricket-logo-circle svg {
+    width: 42px;
+    height: 42px;
+  }
+
+  .cricket-logo-ball {
+    width: 18px;
+    height: 18px;
+  }
+
+  .players-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .players-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .players-filters {
+    flex-direction: column;
+  }
+
+  .players-filters select {
+    width: 100%;
+  }
+
+  .players-list-section {
+    padding: 17px;
+  }
+}
