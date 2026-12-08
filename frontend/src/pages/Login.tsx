@@ -1,11 +1,5 @@
-
 import { useState } from 'react'
-import { useNavigate,Link } from 'react-router-dom'
-
-
-
-
-
+import { useNavigate, Link } from 'react-router-dom'
 import './Login.css'
 
 function Login() {
@@ -16,37 +10,34 @@ function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError('')
+
+    if (!email.trim() || !password.trim()) {
+      setError('Please enter your email and password.')
+      return
+    }
+
     setLoading(true)
 
-    try {
-      const response = await fetch('http://127.0.0.1:8000/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      })
+    const userName = email.split('@')[0]
 
-      const data = await response.json()
+    localStorage.setItem('access_token', 'demo-login-token')
+    localStorage.setItem('user_name', userName)
+    localStorage.setItem('user_id', 'demo-user')
+    localStorage.removeItem('guest_mode')
 
-      if (!response.ok) {
-        setError(data.detail || 'Invalid email or password')
-        return
-      }
+    navigate('/')
+  }
 
-      localStorage.setItem('access_token', data.access_token)
-      localStorage.setItem('user_name', data.name)
-      localStorage.setItem('user_id', String(data.user_id))
+  const handleGuestLogin = () => {
+    localStorage.setItem('access_token', 'guest-token')
+    localStorage.setItem('user_name', 'Guest User')
+    localStorage.setItem('user_id', 'guest-user')
+    localStorage.setItem('guest_mode', 'true')
 
-      navigate('/')
-    } catch {
-      setError('Server connection failed. Please try again.')
-    } finally {
-      setLoading(false)
-    }
+    navigate('/dashboard')
   }
 
   return (
@@ -108,15 +99,22 @@ function Login() {
 
           <div className="login-divider"><span>OR</span></div>
 
+          <button
+            type="button"
+            className="guest-login-button"
+            onClick={handleGuestLogin}
+          >
+            Continue as Guest →
+          </button>
+
           <div className="social-login">
             <button type="button">Google</button>
             <button type="button">GitHub</button>
           </div>
 
           <p className="signup-text">
-            Don't have an account? 
-            
-            <Link to ="/signup">Sign Up</Link> 
+            Don't have an account?
+            <Link to="/signup">Sign Up</Link>
           </p>
         </div>
       </section>

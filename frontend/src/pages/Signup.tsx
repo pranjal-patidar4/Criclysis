@@ -1,11 +1,16 @@
-import "./Signup.css";
 import { useState, type FormEvent } from "react";
+import "./Signup.css";
+import { Link } from "react-router-dom";
 
 function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,6 +23,11 @@ function Signup() {
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must contain at least 6 characters.");
       return;
     }
 
@@ -39,19 +49,19 @@ function Signup() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Signup failed.");
+        throw new Error(data.detail || data.message || "Signup failed.");
       }
 
-      if (data.message === "Email already registered") {
-        setError("This email is already registered.");
-        return;
-      }
-
-      setSuccess("Signup successful! You can now login.");
-
+      setSuccess(data.message || "Account created successfully!");
+      setName("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Something went wrong."
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -60,110 +70,216 @@ function Signup() {
 
   return (
     <div className="signup-page">
-
       <header className="signup-header">
         <h2 className="signup-logo">Criclysis</h2>
 
         <p>
-          Already have an account?
-          <a href="/login"> Login</a>
-        </p>
+  Already have an account?
+  <Link to="/login">Login</Link>
+</p>
       </header>
 
       <main className="signup-container">
-
+        {/* LEFT POSTER */}
         <section className="signup-hero">
-          <div className="hero-content">
-            <h1>Join Criclysis Today!</h1>
-            <h3>Analyze. Predict. Enjoy.</h3>
-          </div>
+          <div className="signup-decoration signup-circle-one"></div>
+          <div className="signup-decoration signup-circle-two"></div>
+          <div className="signup-decoration signup-circle-three"></div>
 
-          <img
-            src="/images/signup-player.png"
-            alt="Cricket Player"
-            className="signup-player"
-          />
+          <span className="signup-dot signup-dot-one"></span>
+          <span className="signup-dot signup-dot-two"></span>
+          <span className="signup-dot signup-dot-three"></span>
+
+          <div className="signup-hero-content">
+            <div className="signup-brand">
+              <div className="signup-brand-icon">C</div>
+              <span>CRICLYSIS</span>
+            </div>
+
+            <div className="signup-poster-content">
+              <div className="signup-main-icon">
+                <svg viewBox="0 0 100 100" fill="none">
+                  <path
+                    d="M26 70 L62 24 L73 33 L37 79 Z"
+                    stroke="white"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M20 76 L34 82"
+                    stroke="#D9BDFF"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    cx="70"
+                    cy="69"
+                    r="13"
+                    stroke="#D9BDFF"
+                    strokeWidth="4"
+                  />
+                  <path
+                    d="M64 58 L76 80 M80 63 L60 75"
+                    stroke="#D9BDFF"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </div>
+
+              <div className="signup-small-line"></div>
+
+              <h1>
+                Your Cricket Journey
+                <span>Starts Here.</span>
+              </h1>
+
+              <p>Analyze. Predict. Discover.</p>
+            </div>
+
+            <div className="signup-features">
+              <div className="signup-feature">
+                <span>01</span>
+                <p>Players</p>
+              </div>
+
+              <div className="signup-feature">
+                <span>02</span>
+                <p>Teams</p>
+              </div>
+
+              <div className="signup-feature">
+                <span>03</span>
+                <p>Analytics</p>
+              </div>
+            </div>
+
+            <div className="signup-hero-footer">
+              <span></span>
+              Explore Cricket Beyond The Numbers
+            </div>
+          </div>
         </section>
 
+        {/* RIGHT SIGNUP FORM */}
         <section className="signup-form-section">
           <div className="signup-card">
-
             <div className="signup-icon">C</div>
 
-            <h1>Create Your Account</h1>
-
+            <h2>Create Account</h2>
             <p className="signup-subtitle">
-              Sign up to start analyzing cricket data
+              Join Criclysis and explore cricket analytics.
             </p>
 
-            {error && <p style={{ color: "red" }}>{error}</p>}
-            {success && <p style={{ color: "green" }}>{success}</p>}
+            {error && <div className="signup-error">{error}</div>}
+            {success && <div className="signup-success">{success}</div>}
 
             <form onSubmit={handleSignup}>
+              <div className="signup-field">
+                <label htmlFor="signup-name">Full Name</label>
+                <input
+                  id="signup-name"
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
 
-              <label>Full Name</label>
-              <input
-                type="text"
-                placeholder="Enter your full name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
+              <div className="signup-field">
+                <label htmlFor="signup-email">Email Address</label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
 
-              <label>Email Address</label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+              <div className="signup-field">
+                <label htmlFor="signup-password">Password</label>
+                <div className="signup-password-wrapper">
+                  <input
+                    id="signup-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Create a password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
 
-              <label>Password</label>
-              <input
-                type="password"
-                placeholder="Create password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+                  <button
+                    type="button"
+                    className="signup-password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
 
-              <label>Confirm Password</label>
-              <input
-                type="password"
-                placeholder="Confirm your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
+              <div className="signup-field">
+                <label htmlFor="signup-confirm-password">
+                  Confirm Password
+                </label>
+                <div className="signup-password-wrapper">
+                  <input
+                    id="signup-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Confirm your password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="signup-password-toggle"
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                  >
+                    {showConfirmPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
 
               <button
                 type="submit"
-                className="signup-button"
+                className="signup-submit-btn"
                 disabled={loading}
               >
-                {loading ? "Creating Account..." : "Sign Up"}
+                {loading ? "Creating Account..." : "Create Account"}
               </button>
-
             </form>
 
             <div className="signup-divider">
-              <span>OR</span>
+              <span></span>
+              <p>OR</p>
+              <span></span>
             </div>
 
-            <button className="google-signup" type="button">
-              Sign up with Google
+            <button type="button" className="signup-google-btn">
+              <span className="google-letter">G</span>
+              Continue with Google
             </button>
 
             <p className="signup-terms">
-              By signing up, you agree to our
-              <a href="#"> Terms</a> and
-              <a href="#"> Privacy Policy</a>.
+              By creating an account, you agree to our
+              <a href="#terms"> Terms of Service</a> and
+              <a href="#privacy"> Privacy Policy</a>.
             </p>
-
           </div>
         </section>
-
       </main>
     </div>
   );

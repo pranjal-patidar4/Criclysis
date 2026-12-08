@@ -1,9 +1,7 @@
-import { useState,useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import MatchFilters from '../components/Matchfilters'
 import './Matches.css'
-
-
 
 interface Match {
   match_id: number
@@ -15,92 +13,113 @@ interface Match {
   winner: string
 }
 
-interface MatchesResponse {
-  page: number
-  limit: number
-  total_matches: number
-  total_pages: number
-  matches: Match[]
-}
-
 function Matches() {
   const [teamSearch, setTeamSearch] = useState('')
   const [selectedFormat, setSelectedFormat] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
-  const [matches, setMatches] = useState<Match[]>([])
-  const [totalMatches, setTotalMatches] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
-  const [loading, setLoading] = useState(false)
+
+  const [allMatches, setAllMatches] = useState<Match[]>([])
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const limit = 5
 
+  // Load local cricket data
   useEffect(() => {
-  const fetchMatches = async () => {
-    try {
-      setLoading(true)
-      setError('')
+    const fetchMatches = async () => {
+      try {
+        setLoading(true)
+        setError('')
 
-      const token = localStorage.getItem('access_token')
+        const response = await fetch(
+          `${import.meta.env.BASE_URL}data/matches.json`
+        )
 
-      if (!token) {
-        throw new Error('Please login to view matches.')
+        if (!response.ok) {
+          throw new Error('Unable to load match data.')
+        }
+
+        const data: Match[] = await response.json()
+
+        setAllMatches(data)
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Something went wrong.'
+        )
+      } finally {
+        setLoading(false)
       }
-
-      const params = new URLSearchParams({
-        page: String(currentPage),
-        limit: '5',
-        token: token
-      })
-
-      if (teamSearch.trim()) {
-        params.append('team', teamSearch.trim())
-      }
-
-      if (selectedFormat !== 'All') {
-        params.append('match_type', selectedFormat)
-      }
-
-      const response = await fetch(
-        `http://127.0.0.1:8000/matches?${params.toString()}`
-      )
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch matches.')
-      }
-
-      const data: MatchesResponse = await response.json()
-     
-      
-
-      setMatches(data.matches)
-      setTotalMatches(data.total_matches)
-      setTotalPages(data.total_pages)
-
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Something went wrong.'
-      )
-    } finally {
-      setLoading(false)
     }
+
+    fetchMatches()
+  }, [])
+
+  // Search and format filtering
+  const filteredMatches = useMemo(() => {
+    return allMatches.filter((match) => {
+      const matchesTeam = match.teams
+        .toLowerCase()
+        .includes(teamSearch.trim().toLowerCase())
+
+      const matchesFormat =
+        selectedFormat === 'All' ||
+        match.format === selectedFormat
+
+      return matchesTeam && matchesFormat
+    })
+  }, [allMatches, teamSearch, selectedFormat])
+
+  // Pagination
+  const totalMatches = filteredMatches.length
+  const totalPages = Math.max(1, Math.ceil(totalMatches / limit))
+
+  const matches = useMemo(() => {
+    const startIndex = (currentPage - 1) * limit
+
+    return filteredMatches.slice(
+      startIndex,
+      startIndex + limit
+    )
+  }, [filteredMatches, currentPage])
+
+  // Statistics
+ const stats = [
+  {
+    label: 'Total Matches',
+    value: totalMatches,
+    icon: '🏏'
+  },
+  {
+    label: 'ODI Matches',
+    value: filteredMatches.filter(
+      m => m.format === 'ODI' || m.format === 'ODM'
+    ).length,
+    icon: '🌍'
+  },
+  {
+    label: 'T20 Matches',
+    value: filteredMatches.filter(
+      m => m.format === 'T20' || m.format === 'IT20'
+    ).length,
+    icon: '⚡'
+  },
+  {
+    label: 'Test Matches',
+    value: filteredMatches.filter(
+      m => m.format === 'Test'
+    ).length,
+    icon: '🏆'
+  },
+  {
+    label: 'Other Formats',
+    value: filteredMatches.filter(
+      m => m.format === 'MDM'
+    ).length,
+    icon: '📊'
   }
-
-  fetchMatches()
-}, [currentPage, teamSearch, selectedFormat])
-
-  // Temporary sample data; API integration comes later.
- 
-
-  const stats = [
-  { label: 'Total Matches', value: totalMatches, icon: '🏏' },
-  { label: 'ODI Matches', value: matches.filter(m => m.format === 'ODI').length, icon: '🌍' },
-  { label: 'T20 Matches', value: matches.filter(m => m.format === 'T20').length, icon: '⚡' },
-  { label: 'Test Matches', value: matches.filter(m => m.format === 'Test').length, icon: '🏆' }
 ]
-  
-
- 
-  
 
   return (
     <div className="matches-page">
@@ -120,7 +139,7 @@ function Matches() {
             <div className="stat-icon">{stat.icon}</div>
             <div>
               <h3>{stat.label}</h3>
-              <h2>{stat.value}</h2>
+              <h2>{stat.value.toLocaleString()}</h2>
             </div>
           </div>
         ))}
@@ -134,7 +153,7 @@ function Matches() {
             <p>Search and filter match records</p>
           </div>
           <span className="match-count">
-            {totalMatches} matches
+            {totalMatches.toLocaleString()} matches
           </span>
         </div>
 
@@ -166,23 +185,23 @@ function Matches() {
             </thead>
 
             <tbody>
-
               {loading && (
-               <tr>
-                    <td colSpan={5} className="no-matches">
-                       Loading matches...
-                    </td>
-               </tr>
-                   )}
-
-                {error && (
-                  <tr>
+                <tr>
                   <td colSpan={5} className="no-matches">
-                      {error}
-                   </td>
+                    Loading matches...
+                  </td>
                 </tr>
-                 )}
-              {matches.map((match) => (
+              )}
+
+              {error && (
+                <tr>
+                  <td colSpan={5} className="no-matches">
+                    {error}
+                  </td>
+                </tr>
+              )}
+
+              {!loading && !error && matches.map((match) => (
                 <tr key={match.match_id}>
                   <td>#{match.match_id}</td>
                   <td className="match-teams">{match.teams}</td>
@@ -219,14 +238,14 @@ function Matches() {
 
           <div>
             <button
-              disabled={currentPage === 1}
+              disabled={currentPage === 1 || loading}
               onClick={() => setCurrentPage(page => page - 1)}
             >
               Previous
             </button>
 
             <button
-              disabled={currentPage === totalPages}
+              disabled={currentPage === totalPages || loading}
               onClick={() => setCurrentPage(page => page + 1)}
             >
               Next

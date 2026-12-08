@@ -1,11 +1,21 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* MAIN LOGIN PAGE */
+
 .login-page {
-  min-height: 100vh;
+  min-height: calc(100vh + 80px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: #f5f6fc;
+  padding: 12px;
+  gap: 12px;
 }
 
-/* Left Visual Section */
+/* LEFT VISUAL SECTION */
 
 .login-visual {
   background: linear-gradient(145deg, #101b55, #293c9a, #6555cf);
@@ -16,6 +26,8 @@
   justify-content: center;
   position: relative;
   overflow: hidden;
+  min-height: calc(100vh + 56px);
+  border-radius: 15px;
 }
 
 .login-brand {
@@ -49,7 +61,7 @@
 }
 
 .login-illustration {
-  height: 220px;
+  height: 260px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -99,9 +111,11 @@
   margin-top: 12px;
 }
 
-/* Right Form Section */
+/* RIGHT FORM SECTION */
 
 .login-form-section {
+  min-height: calc(100vh + 56px);
+  border-radius: 15px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -111,7 +125,7 @@
 
 .login-form-box {
   width: 100%;
-  max-width: 390px;
+  max-width: 430px;
 }
 
 .login-form-box h1 {
@@ -179,6 +193,7 @@
   background: linear-gradient(90deg, #315ed0, #6955d8);
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .login-button:hover {
@@ -215,6 +230,7 @@
   border-radius: 8px;
   color: #35405e;
   font-size: 12px;
+  cursor: pointer;
 }
 
 .signup-text {
@@ -224,11 +240,13 @@
   color: #858da2;
 }
 
-/* Responsive */
+/* RESPONSIVE */
 
 @media (max-width: 750px) {
   .login-page {
     grid-template-columns: 1fr;
+    padding: 10px;
+    gap: 10px;
   }
 
   .login-visual {
@@ -266,6 +284,29 @@
   }
 
   .login-form-section {
+    min-height: auto;
     padding: 35px 22px;
   }
+}
+
+/* Guest Login Button */
+
+.guest-login-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 0;
+  border: 1.5px solid #315ed0;
+  border-radius: 8px;
+  color: #315ed0;
+  background: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.guest-login-button:hover {
+  background: #315ed0;
+  color: white;
+  border-color: #315ed0;
 }
