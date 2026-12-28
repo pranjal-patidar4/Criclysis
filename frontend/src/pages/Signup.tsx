@@ -2,6 +2,9 @@ import { useState, type FormEvent } from "react";
 import "./Signup.css";
 import { Link } from "react-router-dom";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
 function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -34,7 +37,7 @@ function Signup() {
     try {
       setLoading(true);
 
-      const response = await fetch("http://127.0.0.1:8000/signup", {
+      const response = await fetch(`${API_BASE_URL}/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -58,11 +61,17 @@ function Signup() {
       setPassword("");
       setConfirmPassword("");
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again."
-      );
+      if (err instanceof TypeError && err.message === "Failed to fetch") {
+        setError(
+          `Cannot reach the backend server (${API_BASE_URL}). Please make sure FastAPI (uvicorn) is running.`
+        );
+      } else {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong. Please try again."
+        );
+      }
     } finally {
       setLoading(false);
     }
