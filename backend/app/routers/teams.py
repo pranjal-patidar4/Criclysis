@@ -3,12 +3,27 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
 
 from backend.app.database import get_connection
-from backend.app.models import HeadToHeadResponse, TeamMatchItem
-from backend.app.queries.teams import get_head_to_head, get_team_matches
+from backend.app.models import HeadToHeadResponse, TeamListResponse, TeamMatchItem
+from backend.app.queries.teams import get_head_to_head, get_team_matches, list_teams
 from backend.app.routers.matches import MatchFormat
 from backend.app.security import require_auth
 
 router = APIRouter(prefix="/teams", tags=["Teams"])
+
+
+@router.get("", response_model=TeamListResponse)
+def get_teams(
+    search: Optional[str] = None,
+    limit: int = Query(50, ge=1, le=200),
+    token: str = Query(...),
+):
+    require_auth(token)
+
+    connection = get_connection()
+    try:
+        return list_teams(connection, search=search, limit=limit)
+    finally:
+        connection.close()
 
 
 @router.get("/{team}/vs/{team2}", response_model=HeadToHeadResponse)

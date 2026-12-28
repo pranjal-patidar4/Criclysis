@@ -13,11 +13,15 @@ function Sidebar() {
   const handleLogout = () => {
     localStorage.removeItem('access_token')
     localStorage.removeItem('user_name')
+    localStorage.removeItem('user_email')
+    localStorage.removeItem('user_role')
     localStorage.removeItem('user_id')
     localStorage.removeItem('guest_mode')
     setIsOpen(false)
     navigate('/login')
   }
+
+  const isSuperAdmin = localStorage.getItem('user_role') === 'super_admin'
 
   return (
     <>
@@ -113,6 +117,38 @@ function Sidebar() {
           >
             <span>♧</span> Teams
           </NavLink>
+
+          <NavLink
+            to="/notifications"
+            onClick={closeSidebar}
+            className={({ isActive }) =>
+              isActive ? 'sidebar-link active' : 'sidebar-link'
+            }
+          >
+            <span>🔔</span> Notifications
+          </NavLink>
+
+          <NavLink
+            to="/settings"
+            onClick={closeSidebar}
+            className={({ isActive }) =>
+              isActive ? 'sidebar-link active' : 'sidebar-link'
+            }
+          >
+            <span>⚙</span> Settings
+          </NavLink>
+
+          {isSuperAdmin && (
+            <NavLink
+              to="/admin"
+              onClick={closeSidebar}
+              className={({ isActive }) =>
+                isActive ? 'sidebar-link active' : 'sidebar-link'
+              }
+            >
+              <span>🛡</span> Admin
+            </NavLink>
+          )}
 
         </nav>
 

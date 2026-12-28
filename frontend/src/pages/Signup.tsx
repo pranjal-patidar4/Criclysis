@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from "react";
 import "./Signup.css";
 import { Link } from "react-router-dom";
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+import { apiFetch } from "../api/client";
+import type { MessageResponse } from "../types/api";
 
 function Signup() {
   const [name, setName] = useState("");
@@ -37,23 +36,11 @@ function Signup() {
     try {
       setLoading(true);
 
-      const response = await fetch(`${API_BASE_URL}/signup`, {
+      const data = await apiFetch<MessageResponse>("/signup", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          password,
-        }),
+        body: { name, email, password },
+        requireAuth: false,
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || data.message || "Signup failed.");
-      }
 
       setSuccess(data.message || "Account created successfully!");
       setName("");
@@ -61,17 +48,11 @@ function Signup() {
       setPassword("");
       setConfirmPassword("");
     } catch (err) {
-      if (err instanceof TypeError && err.message === "Failed to fetch") {
-        setError(
-          `Cannot reach the backend server (${API_BASE_URL}). Please make sure FastAPI (uvicorn) is running.`
-        );
-      } else {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong. Please try again."
-        );
-      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }

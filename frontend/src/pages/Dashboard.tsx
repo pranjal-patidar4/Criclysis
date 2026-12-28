@@ -1,51 +1,120 @@
-import { NavLink } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import { useLeaderboard, useOverview } from '../api/hooks'
+import { ApiErrorBanner } from '../components/ApiState'
 import './Dashboard.css'
 
-const stats = [
-  { title: 'Total Matches', value: '652', change: '+12.5%', icon: 'M', color: 'blue' },
-  { title: 'Total Players', value: '1,248', change: '+8.2%', icon: 'P', color: 'purple' },
-  { title: 'Total Teams', value: '72', change: '+5.4%', icon: 'T', color: 'green' },
-  { title: 'Total Seasons', value: '48', change: '+3.8%', icon: 'S', color: 'pink' },
-]
-
-const players = [
-  { name: 'Virat Kohli', team: 'India', runs: '12,048', initials: 'VK' },
-  { name: 'Sachin Tendulkar', team: 'India', runs: '12,241', initials: 'ST' },
-  { name: 'Ricky Ponting', team: 'Australia', runs: '13,704', initials: 'RP' },
-]
-
-const matchData = [
-  { year: '2019', height: '55%' },
-  { year: '2020', height: '72%' },
-  { year: '2021', height: '48%' },
-  { year: '2022', height: '85%' },
-  { year: '2023', height: '65%' },
-  { year: '2024', height: '95%' },
-]
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('')
+}
 
 function Dashboard() {
+  const navigate = useNavigate()
+  const [selectedFormat, setSelectedFormat] = useState('All')
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const userName = localStorage.getItem('user_name') || 'User'
+  const overview = useOverview(selectedFormat)
+  const leaderboard = useLeaderboard({
+    metric: 'runs',
+    matchType: selectedFormat,
+    limit: 5,
+  })
+
+  const stats = [
+    {
+      title: 'Total Matches',
+      value: overview.data ? overview.data.total_matches.toLocaleString() : '—',
+      change: 'From Cricsheet DB',
+      icon: 'M',
+      color: 'blue',
+    },
+    {
+      title: 'Total Players',
+      value: overview.data ? overview.data.total_players.toLocaleString() : '—',
+      change: 'Unique player IDs',
+      icon: 'P',
+      color: 'purple',
+    },
+    {
+      title: 'Total Teams',
+      value: overview.data ? overview.data.total_teams.toLocaleString() : '—',
+      change: 'Clubs & countries',
+      icon: 'T',
+      color: 'green',
+    },
+    {
+      title: 'Total Seasons',
+      value: overview.data ? overview.data.total_seasons.toLocaleString() : '—',
+      change: 'Indexed seasons',
+      icon: 'S',
+      color: 'pink',
+    },
+  ]
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (searchQuery.trim()) {
+      navigate(`/matches?team=${encodeURIComponent(searchQuery.trim())}`)
+    }
+  }
+
   return (
     <div className="dashboard-content">
-
       <header className="topbar">
-        <input
-          type="text"
-          placeholder="Search players, teams, matches..."
-        />
+        <form onSubmit={handleSearchSubmit} style={{ flex: 1 }}>
+          <input
+            type="text"
+            placeholder="Search team matches (press Enter)..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </form>
 
         <div className="topbar-actions">
-          <button className="icon-button" aria-label="Notifications">
-            ♧
+          <button
+            className="icon-button"
+            aria-label="Notifications"
+            type="button"
+            onClick={() => navigate('/notifications')}
+            title="Notifications"
+          >
+            🔔
           </button>
-          <div className="profile-avatar">PP</div>
+          <div
+            className="profile-avatar"
+            title={`${userName} — Settings`}
+            style={{ cursor: 'pointer' }}
+            onClick={() => navigate('/settings')}
+          >
+            {getInitials(userName) || 'U'}
+          </div>
         </div>
       </header>
+
+      {(overview.error || leaderboard.error) && (
+        <ApiErrorBanner error={overview.error || leaderboard.error} />
+      )}
 
       <section className="hero-banner">
         <div className="hero-content">
           <span className="hero-tag">CRICKET DATA ANALYTICS</span>
           <h1>Criclysis Dashboard</h1>
-          <p>Welcome to Cricket Data Analytics Platform</p>
+          <p>Welcome back, {userName}</p>
           <span className="hero-description">
             Explore • Analyze • Predict • Enjoy
           </span>
@@ -61,60 +130,57 @@ function Dashboard() {
       <section className="stats-grid">
         {stats.map((item) => (
           <div className="stat-card" key={item.title}>
-            <div className={`stat-icon ${item.color}`}>
-              {item.icon}
-            </div>
-
+            <div className={`stat-icon ${item.color}`}>{item.icon}</div>
             <div>
               <p>{item.title}</p>
-              <h2>{item.value}</h2>
-              <span className="stat-change">
-                {item.change} from previous
-              </span>
+              <h2>{overview.isLoading ? '...' : item.value}</h2>
+              <span className="stat-change">{item.change}</span>
             </div>
           </div>
         ))}
       </section>
 
       <section className="dashboard-grid">
-
         <div className="panel chart-panel">
           <div className="panel-heading">
             <div>
               <h3>Match Statistics</h3>
-              <p>Matches played over the years</p>
+              <p>Matches played over recent years</p>
             </div>
 
-            <select aria-label="Match format">
-              <option>All Formats</option>
-              <option>ODI</option>
-              <option>T20</option>
-              <option>Test</option>
+            <select
+              aria-label="Match format"
+              value={selectedFormat}
+              onChange={(e) => setSelectedFormat(e.target.value)}
+            >
+              <option value="All">All Formats</option>
+              <option value="ODI">ODI</option>
+              <option value="T20">T20</option>
+              <option value="Test">Test</option>
+              <option value="IT20">IT20</option>
+              <option value="ODM">ODM</option>
+              <option value="MDM">MDM</option>
             </select>
           </div>
 
-          <div className="chart">
-            <div className="chart-y-labels">
-              <span>100</span>
-              <span>75</span>
-              <span>50</span>
-              <span>25</span>
-              <span>0</span>
-            </div>
-
-            <div className="chart-bars">
-              {matchData.map((item) => (
-                <div className="bar-column" key={item.year}>
-                  <div className="bar-track">
-                    <div
-                      className="bar"
-                      style={{ height: item.height }}
-                    ></div>
-                  </div>
-                  <span>{item.year}</span>
-                </div>
-              ))}
-            </div>
+          <div style={{ width: '100%', height: 260, marginTop: '12px' }}>
+            {overview.isLoading ? (
+              <p style={{ padding: '40px', textAlign: 'center' }}>Loading chart...</p>
+            ) : overview.data?.matches_by_year?.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={overview.data.matches_by_year}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis dataKey="year" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="matches" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <p style={{ padding: '40px', textAlign: 'center', color: '#6b7280' }}>
+                No chart data available.
+              </p>
+            )}
           </div>
         </div>
 
@@ -122,33 +188,37 @@ function Dashboard() {
           <div className="panel-heading">
             <div>
               <h3>Top Players</h3>
-              <p>Leading run scorers</p>
+              <p>
+                Leading run scorers ({selectedFormat === 'All' ? 'All Formats' : selectedFormat})
+              </p>
             </div>
 
             <NavLink to="/players">View All</NavLink>
           </div>
 
           <div className="players-list">
-            {players.map((player) => (
-              <div className="player-row" key={player.name}>
+            {leaderboard.isLoading && <p>Loading leaderboard...</p>}
+            {leaderboard.data?.results.map((player) => (
+              <div className="player-row" key={player.player_id || player.player_name}>
                 <div className="player-initials">
-                  {player.initials}
+                  {getInitials(player.player_name)}
                 </div>
 
                 <div className="player-info">
-                  <strong>{player.name}</strong>
-                  <span>{player.team}</span>
+                  <strong>{player.player_name}</strong>
+                  <span>
+                    {player.matches} matches • SR {player.strike_rate ?? 0}
+                  </span>
                 </div>
 
                 <div className="player-runs">
-                  <strong>{player.runs}</strong>
+                  <strong>{(player.runs ?? 0).toLocaleString()}</strong>
                   <span>Runs</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
-
       </section>
 
       <section className="panel quick-panel">
@@ -188,7 +258,6 @@ function Dashboard() {
           </NavLink>
         </div>
       </section>
-
     </div>
   )
 }

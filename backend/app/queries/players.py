@@ -12,6 +12,48 @@ def get_player_name(conn: sqlite3.Connection, player_id: str) -> Optional[str]:
     return row["player_name"] if row else None
 
 
+def list_players(
+    conn: sqlite3.Connection,
+    search: Optional[str] = None,
+    page: int = 1,
+    limit: int = 24,
+) -> dict:
+    conditions = []
+    params: list = []
+    if search:
+        conditions.append("player_name LIKE ?")
+        params.append(f"%{search}%")
+
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    total_players = conn.execute(
+        f"SELECT COUNT(*) FROM players {where_clause}",
+        params,
+    ).fetchone()[0]
+
+    offset = (page - 1) * limit
+    rows = conn.execute(
+        f"""
+        SELECT player_id, player_name
+        FROM players
+        {where_clause}
+        ORDER BY player_name ASC
+        LIMIT ? OFFSET ?
+        """,
+        params + [limit, offset],
+    ).fetchall()
+
+    return {
+        "page": page,
+        "limit": limit,
+        "total_players": total_players,
+        "total_pages": (total_players + limit - 1) // limit if total_players else 0,
+        "players": [
+            {"player_id": r["player_id"], "player_name": r["player_name"]}
+            for r in rows
+        ],
+    }
+
+
 def _build_batting_stats(label: str, inn_rows: list[dict], dismissals: int) -> dict:
     matches = len({r["match_id"] for r in inn_rows})
     innings = len(inn_rows)

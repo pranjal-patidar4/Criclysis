@@ -3,12 +3,26 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Query
 
 from backend.app.database import get_connection
-from backend.app.models import LeaderboardResponse
-from backend.app.queries.stats import get_leaderboard
+from backend.app.models import LeaderboardResponse, OverviewResponse
+from backend.app.queries.stats import get_leaderboard, get_overview
 from backend.app.routers.matches import MatchFormat
 from backend.app.security import require_auth
 
 router = APIRouter(prefix="/stats", tags=["Stats"])
+
+
+@router.get("/overview", response_model=OverviewResponse)
+def get_stats_overview(
+    match_type: Optional[MatchFormat] = None,
+    token: str = Query(...),
+):
+    require_auth(token)
+
+    connection = get_connection()
+    try:
+        return get_overview(connection, match_type=match_type)
+    finally:
+        connection.close()
 
 
 @router.get("/leaderboard", response_model=LeaderboardResponse)

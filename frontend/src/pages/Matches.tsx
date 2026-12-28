@@ -1,129 +1,74 @@
-import { useState, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import MatchFilters from '../components/Matchfilters'
+import { ApiErrorBanner } from '../components/ApiState'
+import { useMatches, useOverview } from '../api/hooks'
 import './Matches.css'
 
-interface Match {
-  match_id: number
-  teams: string
-  date: string
-  format: string
-  venue: string
-  season: string
-  winner: string
-}
-
 function Matches() {
-  const [teamSearch, setTeamSearch] = useState('')
-  const [selectedFormat, setSelectedFormat] = useState('All')
-  const [currentPage, setCurrentPage] = useState(1)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const teamSearch = searchParams.get('team') || ''
+  const selectedFormat = searchParams.get('format') || 'All'
+  const currentPage = Math.max(1, Number(searchParams.get('page') || 1))
+  const limit = 15
 
-  const [allMatches, setAllMatches] = useState<Match[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const limit = 5
-
-  // Load local cricket data
-  useEffect(() => {
-    const fetchMatches = async () => {
-      try {
-        setLoading(true)
-        setError('')
-
-        const response = await fetch(
-          `${import.meta.env.BASE_URL}data/matches.json`
-        )
-
-        if (!response.ok) {
-          throw new Error('Unable to load match data.')
-        }
-
-        const data: Match[] = await response.json()
-
-        setAllMatches(data)
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Something went wrong.'
-        )
-      } finally {
-        setLoading(false)
+  const updateParams = (updates: Record<string, string | number | null>) => {
+    const next = new URLSearchParams(searchParams)
+    for (const [k, v] of Object.entries(updates)) {
+      if (v === null || v === '' || (k === 'format' && v === 'All')) {
+        next.delete(k)
+      } else {
+        next.set(k, String(v))
       }
     }
-
-    fetchMatches()
-  }, [])
-
-  // Search and format filtering
-  const filteredMatches = useMemo(() => {
-    return allMatches.filter((match) => {
-      const matchesTeam = match.teams
-        .toLowerCase()
-        .includes(teamSearch.trim().toLowerCase())
-
-      const matchesFormat =
-        selectedFormat === 'All' ||
-        match.format === selectedFormat
-
-      return matchesTeam && matchesFormat
-    })
-  }, [allMatches, teamSearch, selectedFormat])
-
-  // Pagination
-  const totalMatches = filteredMatches.length
-  const totalPages = Math.max(1, Math.ceil(totalMatches / limit))
-
-  const matches = useMemo(() => {
-    const startIndex = (currentPage - 1) * limit
-
-    return filteredMatches.slice(
-      startIndex,
-      startIndex + limit
-    )
-  }, [filteredMatches, currentPage])
-
-  // Statistics
- const stats = [
-  {
-    label: 'Total Matches',
-    value: totalMatches,
-    icon: '🏏'
-  },
-  {
-    label: 'ODI Matches',
-    value: filteredMatches.filter(
-      m => m.format === 'ODI' || m.format === 'ODM'
-    ).length,
-    icon: '🌍'
-  },
-  {
-    label: 'T20 Matches',
-    value: filteredMatches.filter(
-      m => m.format === 'T20' || m.format === 'IT20'
-    ).length,
-    icon: '⚡'
-  },
-  {
-    label: 'Test Matches',
-    value: filteredMatches.filter(
-      m => m.format === 'Test'
-    ).length,
-    icon: '🏆'
-  },
-  {
-    label: 'Other Formats',
-    value: filteredMatches.filter(
-      m => m.format === 'MDM'
-    ).length,
-    icon: '📊'
+    setSearchParams(next)
   }
-]
+
+  const { data, isLoading, isFetching, error } = useMatches({
+    page: currentPage,
+    limit,
+    team: teamSearch,
+    matchType: selectedFormat,
+  })
+  const overview = useOverview()
+
+  const matches = data?.matches ?? []
+  const totalMatches = data?.total_matches ?? 0
+  const totalPages = Math.max(1, data?.total_pages ?? 1)
+
+  const formatMap = new Map(
+    (overview.data?.by_format ?? []).map((f) => [f.match_type, f.matches]),
+  )
+
+  const stats = [
+    {
+      label: 'Matching Results',
+      value: totalMatches,
+      icon: '🏏',
+    },
+    {
+      label: 'ODI Matches',
+      value: (formatMap.get('ODI') ?? 0) + (formatMap.get('ODM') ?? 0),
+      icon: '🌍',
+    },
+    {
+      label: 'T20 Matches',
+      value: (formatMap.get('T20') ?? 0) + (formatMap.get('IT20') ?? 0),
+      icon: '⚡',
+    },
+    {
+      label: 'Test Matches',
+      value: formatMap.get('Test') ?? 0,
+      icon: '🏆',
+    },
+    {
+      label: 'MDM Matches',
+      value: formatMap.get('MDM') ?? 0,
+      icon: '📊',
+    },
+  ]
 
   return (
     <div className="matches-page">
-
       <div className="matches-header">
         <div>
           <span className="matches-eyebrow">CRICKET ANALYTICS</span>
@@ -132,6 +77,8 @@ function Matches() {
         </div>
         <div className="matches-header-icon">🏏</div>
       </div>
+
+      {error && <ApiErrorBanner error={error} />}
 
       <div className="matches-stats">
         {stats.map((stat) => (
@@ -146,11 +93,10 @@ function Matches() {
       </div>
 
       <div className="matches-content-card">
-
         <div className="matches-section-heading">
           <div>
             <h2>All Matches</h2>
-            <p>Search and filter match records</p>
+            <p>Search and filter live match records</p>
           </div>
           <span className="match-count">
             {totalMatches.toLocaleString()} matches
@@ -160,15 +106,9 @@ function Matches() {
         <div className="matches-filter-area">
           <MatchFilters
             teamSearch={teamSearch}
-            setTeamSearch={(value) => {
-              setTeamSearch(value)
-              setCurrentPage(1)
-            }}
+            setTeamSearch={(value) => updateParams({ team: value, page: 1 })}
             selectedFormat={selectedFormat}
-            setSelectedFormat={(value) => {
-              setSelectedFormat(value)
-              setCurrentPage(1)
-            }}
+            setSelectedFormat={(value) => updateParams({ format: value, page: 1 })}
           />
         </div>
 
@@ -180,51 +120,49 @@ function Matches() {
                 <th>Teams</th>
                 <th>Date</th>
                 <th>Format</th>
+                <th>Winner</th>
                 <th>Details</th>
               </tr>
             </thead>
 
             <tbody>
-              {loading && (
+              {isLoading && (
                 <tr>
-                  <td colSpan={5} className="no-matches">
+                  <td colSpan={6} className="no-matches">
                     Loading matches...
                   </td>
                 </tr>
               )}
 
-              {error && (
-                <tr>
-                  <td colSpan={5} className="no-matches">
-                    {error}
-                  </td>
-                </tr>
-              )}
+              {!isLoading &&
+                !error &&
+                matches.map((match) => (
+                  <tr key={match.match_id}>
+                    <td>#{match.match_id}</td>
+                    <td className="match-teams">{match.teams}</td>
+                    <td>{match.date || '--'}</td>
+                    <td>
+                      <span
+                        className={`format-badge ${(match.format || 'unknown').toLowerCase()}`}
+                      >
+                        {match.format || 'N/A'}
+                      </span>
+                    </td>
+                    <td>{match.winner || 'Tie / NR'}</td>
+                    <td>
+                      <Link
+                        className="view-match-link"
+                        to={`/matches/${match.match_id}`}
+                      >
+                        View Details →
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
 
-              {!loading && !error && matches.map((match) => (
-                <tr key={match.match_id}>
-                  <td>#{match.match_id}</td>
-                  <td className="match-teams">{match.teams}</td>
-                  <td>{match.date}</td>
-                  <td>
-                    <span className={`format-badge ${match.format.toLowerCase()}`}>
-                      {match.format}
-                    </span>
-                  </td>
-                  <td>
-                    <Link
-                      className="view-match-link"
-                      to={`/matches/${match.match_id}`}
-                    >
-                      View Details →
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-
-              {!loading && !error && matches.length === 0 && (
+              {!isLoading && !error && matches.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="no-matches">
+                  <td colSpan={6} className="no-matches">
                     No matches found. Try another search or filter.
                   </td>
                 </tr>
@@ -234,25 +172,27 @@ function Matches() {
         </div>
 
         <div className="matches-pagination">
-          <span>Page {currentPage} of {totalPages}</span>
+          <span>
+            Page {currentPage} of {totalPages}
+            {isFetching && !isLoading ? ' (updating...)' : ''}
+          </span>
 
           <div>
             <button
-              disabled={currentPage === 1 || loading}
-              onClick={() => setCurrentPage(page => page - 1)}
+              disabled={currentPage <= 1 || isFetching}
+              onClick={() => updateParams({ page: currentPage - 1 })}
             >
               Previous
             </button>
 
             <button
-              disabled={currentPage === totalPages || loading}
-              onClick={() => setCurrentPage(page => page + 1)}
+              disabled={currentPage >= totalPages || isFetching}
+              onClick={() => updateParams({ page: currentPage + 1 })}
             >
               Next
             </button>
           </div>
         </div>
-
       </div>
     </div>
   )

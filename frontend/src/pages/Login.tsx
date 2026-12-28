@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { apiFetch } from '../api/client'
+import type { LoginResponse } from '../types/api'
 import './Login.css'
 
 function Login() {
@@ -10,7 +12,7 @@ function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError('')
 
@@ -19,21 +21,36 @@ function Login() {
       return
     }
 
-    setLoading(true)
+    try {
+      setLoading(true)
+      const data = await apiFetch<LoginResponse>('/login', {
+        method: 'POST',
+        body: { email: email.trim(), password },
+        requireAuth: false,
+      })
 
-    const userName = email.split('@')[0]
+      localStorage.setItem('access_token', data.access_token)
+      localStorage.setItem('user_name', data.name)
+      localStorage.setItem('user_email', data.email)
+      localStorage.setItem('user_role', data.role || 'user')
+      localStorage.setItem('user_id', String(data.user_id))
+      localStorage.removeItem('guest_mode')
 
-    localStorage.setItem('access_token', 'demo-login-token')
-    localStorage.setItem('user_name', userName)
-    localStorage.setItem('user_id', 'demo-user')
-    localStorage.removeItem('guest_mode')
-
-    navigate('/dashboard')
+      navigate('/dashboard')
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to login. Please try again.',
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleGuestLogin = () => {
     localStorage.setItem('access_token', 'guest-token')
     localStorage.setItem('user_name', 'Guest User')
+    localStorage.removeItem('user_email')
+    localStorage.setItem('user_role', 'guest')
     localStorage.setItem('user_id', 'guest-user')
     localStorage.setItem('guest_mode', 'true')
 
@@ -86,7 +103,7 @@ function Login() {
               required
             />
 
-            {error && <p style={{ color: 'red' }}>{error}</p>}
+            {error && <p style={{ color: 'red', marginBottom: '12px' }}>{error}</p>}
 
             <button
               type="submit"
@@ -108,8 +125,8 @@ function Login() {
           </button>
 
           <div className="social-login">
-            <button type="button">Google</button>
-            <button type="button">GitHub</button>
+            <button type="button" disabled title="Coming soon">Google</button>
+            <button type="button" disabled title="Coming soon">GitHub</button>
           </div>
 
           <p className="signup-text">

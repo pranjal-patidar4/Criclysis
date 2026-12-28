@@ -42,11 +42,17 @@ def test_openapi_schema():
         "/login",
         "/matches",
         "/matches/{match_id}",
+        "/players",
         "/players/{player_id}/batting",
         "/players/{player_id}/bowling",
+        "/teams",
         "/teams/{team}",
         "/teams/{team}/vs/{team2}",
+        "/stats/overview",
         "/stats/leaderboard",
+        "/auth/me",
+        "/auth/change-password",
+        "/admin/users",
     ):
         assert expected in paths
 
@@ -166,6 +172,21 @@ def test_leaderboard_runs_and_wickets():
     assert wkts_data["results"][0]["wickets"] >= wkts_data["results"][1]["wickets"]
 
 
+def test_overview_players_and_teams_lists():
+    ov = client.get("/stats/overview", params={"token": VALID_TOKEN})
+    assert ov.status_code == 200
+    assert ov.json()["total_matches"] > 20000
+    assert len(ov.json()["matches_by_year"]) >= 1
+
+    pl = client.get("/players", params={"search": "Kohli", "limit": 5, "token": VALID_TOKEN})
+    assert pl.status_code == 200
+    assert any("Kohli" in p["player_name"] for p in pl.json()["players"])
+
+    tm = client.get("/teams", params={"limit": 10, "token": VALID_TOKEN})
+    assert tm.status_code == 200
+    assert len(tm.json()["teams"]) == 10
+
+
 def test_not_found_errors():
     assert client.get("/matches/999999999", params={"token": VALID_TOKEN}).status_code == 404
     assert client.get("/players/no_such_player/batting", params={"token": VALID_TOKEN}).status_code == 404
@@ -203,7 +224,35 @@ def test_auth_signup_and_login_flow():
 
         r_ok = client.post("/login", json={"email": test_email, "password": test_password})
         assert r_ok.status_code == 200
-        assert r_ok.json()["access_token"]
+        user_token = r_ok.json()["access_token"]
+        assert user_token
+        assert r_ok.json()["role"] == "user"
+
+        # Normal user cannot access super admin endpoint
+        assert client.get("/admin/users", params={"token": user_token}).status_code == 403
+
+        # Profile update and password change work for authenticated user
+        assert client.patch("/auth/me", params={"token": user_token}, json={"name": "Updated Pytest"}).status_code == 200
+        assert client.post(
+            "/auth/change-password",
+            params={"token": user_token},
+            json={"current_password": test_password, "new_password": "NewPassword456"},
+        ).status_code == 200
+
+        # Promote temporarily and verify super admin can list users without password hashes
+        conn = sqlite3.connect(str(DB_PATH))
+        try:
+            conn.execute("UPDATE users SET role = 'super_admin' WHERE email = ?", (test_email,))
+            conn.commit()
+        finally:
+            conn.close()
+
+        admin_res = client.get("/admin/users", params={"token": user_token})
+        assert admin_res.status_code == 200
+        admin_data = admin_res.json()
+        assert admin_data["total_users"] >= 1
+        assert all("password" not in u for u in admin_data["users"])
+        assert any(u["email"] == test_email for u in admin_data["users"])
     finally:
         # Clean up test user so DB stays pristine
         if DB_PATH.exists():

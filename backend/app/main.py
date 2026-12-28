@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app.routers import auth, matches, players, stats, teams
+from backend.app.routers import admin, auth, matches, players, stats, teams
 from backend.app.security import ALGORITHM, SECRET_KEY  # re-exported for tests/scripts
 
 app = FastAPI(
@@ -31,6 +31,7 @@ def health_check():
 
 
 app.include_router(auth.router)
+app.include_router(admin.router)
 app.include_router(matches.router)
 app.include_router(players.router)
 app.include_router(teams.router)

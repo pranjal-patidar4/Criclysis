@@ -8,6 +8,11 @@ from jose import jwt
 
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-cricket-project-secret-key-change-in-prod")
 ALGORITHM = "HS256"
+ADMIN_EMAILS = {
+    e.strip().lower()
+    for e in os.getenv("ADMIN_EMAILS", "").split(",")
+    if e.strip()
+}
 
 
 def hash_password(password: str) -> str:
@@ -40,8 +45,18 @@ def verify_password(password: str, stored_password: str) -> bool:
     return hmac.compare_digest(password, stored_password)
 
 
-def create_access_token(user_id: int, name: str) -> str:
-    return jwt.encode({"user_id": user_id, "name": name}, SECRET_KEY, algorithm=ALGORITHM)
+def create_access_token(user_id: int, name: str, role: str = "user") -> str:
+    return jwt.encode(
+        {"user_id": user_id, "name": name, "role": role},
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
+
+
+def resolve_user_role(email: str, db_role: str | None) -> str:
+    if email.strip().lower() in ADMIN_EMAILS:
+        return "super_admin"
+    return db_role or "user"
 
 
 def verify_token(token: str):

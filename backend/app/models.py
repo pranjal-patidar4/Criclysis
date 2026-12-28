@@ -23,6 +23,29 @@ class LoginResponse(BaseModel):
     access_token: str
     user_id: int
     name: str
+    email: str
+    role: str = "user"
+
+
+class UpdateProfileRequest(BaseModel):
+    name: str
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
+class AdminUserItem(BaseModel):
+    id: int
+    name: str
+    email: str
+    role: str
+
+
+class AdminUsersResponse(BaseModel):
+    total_users: int
+    users: list[AdminUserItem]
 
 
 # --- Matches ---
@@ -100,6 +123,19 @@ class MatchDetailResponse(BaseModel):
 
 
 # --- Players ---
+class PlayerSummary(BaseModel):
+    player_id: str
+    player_name: str
+
+
+class PlayerListResponse(BaseModel):
+    page: int
+    limit: int
+    total_players: int
+    total_pages: int
+    players: list[PlayerSummary]
+
+
 class BattingFormatStats(BaseModel):
     match_type: str
     matches: int
@@ -144,6 +180,18 @@ class PlayerBowlingResponse(BaseModel):
 
 
 # --- Teams ---
+class TeamSummary(BaseModel):
+    name: str
+    matches: int
+    wins: int
+    win_rate: float
+
+
+class TeamListResponse(BaseModel):
+    total_teams: int
+    teams: list[TeamSummary]
+
+
 class TeamMatchItem(BaseModel):
     match_id: int
     date: Optional[str] = None
@@ -195,3 +243,22 @@ class LeaderboardResponse(BaseModel):
     page: int
     limit: int
     results: list[LeaderboardEntry]
+
+
+class MatchesByYearItem(BaseModel):
+    year: str
+    matches: int
+
+
+class FormatCountItem(BaseModel):
+    match_type: str
+    matches: int
+
+
+class OverviewResponse(BaseModel):
+    total_matches: int
+    total_players: int
+    total_teams: int
+    total_seasons: int
+    by_format: list[FormatCountItem]
+    matches_by_year: list[MatchesByYearItem]

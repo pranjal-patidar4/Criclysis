@@ -2,6 +2,45 @@ import sqlite3
 from typing import Optional
 
 
+def list_teams(conn: sqlite3.Connection, search: Optional[str] = None, limit: int = 50) -> dict:
+    rows = conn.execute(
+        """
+        SELECT team, COUNT(*) AS matches, SUM(is_win) AS wins
+        FROM (
+            SELECT team1 AS team, CASE WHEN winner = team1 THEN 1 ELSE 0 END AS is_win
+            FROM matches WHERE team1 IS NOT NULL
+            UNION ALL
+            SELECT team2 AS team, CASE WHEN winner = team2 THEN 1 ELSE 0 END AS is_win
+            FROM matches WHERE team2 IS NOT NULL
+        )
+        GROUP BY team
+        ORDER BY matches DESC
+        """
+    ).fetchall()
+
+    items = []
+    search_lower = search.strip().lower() if search else None
+    for r in rows:
+        name = r["team"]
+        if search_lower and search_lower not in name.lower():
+            continue
+        matches = r["matches"]
+        wins = r["wins"] or 0
+        items.append(
+            {
+                "name": name,
+                "matches": matches,
+                "wins": wins,
+                "win_rate": round((wins * 100.0 / matches), 1) if matches else 0.0,
+            }
+        )
+
+    return {
+        "total_teams": len(items),
+        "teams": items[:limit],
+    }
+
+
 def get_team_matches(
     conn: sqlite3.Connection,
     team: str,

@@ -1,49 +1,57 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { GiCricketBat } from 'react-icons/gi'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import { useHeadToHead, useTeams } from '../api/hooks'
+import { ApiErrorBanner } from '../components/ApiState'
 import './Teams.css'
 
-interface Team {
-  name: string
-  shortName: string
-  country: string
-  matches: number
-  wins: number
-  losses: number
-  winRate: number
-  color: string
-}
+const COLORS = ['#2563eb', '#eab308', '#dc2626', '#16a34a', '#475569', '#15803d', '#0891b2', '#7c3aed']
 
-const teams: Team[] = [
-  { name: 'India', shortName: 'IND', country: 'India', matches: 120, wins: 78, losses: 35, winRate: 65, color: '#2563eb' },
-  { name: 'Australia', shortName: 'AUS', country: 'Australia', matches: 115, wins: 76, losses: 32, winRate: 66, color: '#eab308' },
-  { name: 'England', shortName: 'ENG', country: 'England', matches: 108, wins: 61, losses: 40, winRate: 56, color: '#dc2626' },
-  { name: 'South Africa', shortName: 'SA', country: 'South Africa', matches: 98, wins: 59, losses: 34, winRate: 60, color: '#16a34a' },
-  { name: 'New Zealand', shortName: 'NZ', country: 'New Zealand', matches: 95, wins: 55, losses: 35, winRate: 58, color: '#475569' },
-  { name: 'Pakistan', shortName: 'PAK', country: 'Pakistan', matches: 100, wins: 56, losses: 39, winRate: 56, color: '#15803d' },
-  { name: 'Sri Lanka', shortName: 'SL', country: 'Sri Lanka', matches: 88, wins: 43, losses: 39, winRate: 49, color: '#0891b2' },
-  { name: 'West Indies', shortName: 'WI', country: 'West Indies', matches: 85, wins: 40, losses: 40, winRate: 47, color: '#7c3aed' }
-]
+function getShortName(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean)
+  if (words.length === 1) return words[0].slice(0, 3).toUpperCase()
+  return words.slice(0, 3).map((w) => w[0].toUpperCase()).join('')
+}
 
 function Teams() {
   const [search, setSearch] = useState('')
-  const [selectedTeam, setSelectedTeam] = useState('All')
+  const [team1, setTeam1] = useState('India')
+  const [team2, setTeam2] = useState('Australia')
+  const [h2hFormat, setH2hFormat] = useState('All')
 
-  const filteredTeams = teams.filter((team) => {
-    const matchesSearch = team.name.toLowerCase().includes(search.toLowerCase())
-    const matchesFilter = selectedTeam === 'All' || team.country === selectedTeam
+  const teamsQuery = useTeams(search, 60)
+  const allTeamsQuery = useTeams('', 100)
+  const h2hQuery = useHeadToHead(team1, team2, h2hFormat)
 
-    return matchesSearch && matchesFilter
-  })
+  const teams = teamsQuery.data?.teams ?? []
+  const dropdownTeams = allTeamsQuery.data?.teams ?? []
+  const topTeamWins = teams.reduce((max, t) => Math.max(max, t.wins), 0)
+  const bestWinRate = teams.reduce((max, t) => Math.max(max, t.win_rate), 0)
+
+  const h2hChartData = h2hQuery.data
+    ? [
+        { name: h2hQuery.data.team1, wins: h2hQuery.data.team1_wins },
+        { name: h2hQuery.data.team2, wins: h2hQuery.data.team2_wins },
+        { name: 'Tie / NR', wins: h2hQuery.data.ties_or_no_results },
+      ]
+    : []
 
   return (
     <div className="teams-page">
-
-      {/* Page Header */}
       <div className="teams-header">
         <div>
           <span className="teams-tag">CRICKET ANALYTICS</span>
           <h1>Team Analysis</h1>
-          <p>Explore team performance, statistics and winning records.</p>
+          <p>Live team records and head-to-head comparison</p>
         </div>
 
         <div className="teams-header-icon">
@@ -52,22 +60,22 @@ function Teams() {
         </div>
       </div>
 
-      {/* Overview Cards */}
-      <div className="teams-overview">
+      {teamsQuery.error && <ApiErrorBanner error={teamsQuery.error} />}
 
+      <div className="teams-overview">
         <div className="team-stat-card">
           <div className="team-stat-icon blue">🏏</div>
           <div>
             <p>Total Teams</p>
-            <h2>8</h2>
+            <h2>{allTeamsQuery.data?.total_teams ?? '—'}</h2>
           </div>
         </div>
 
         <div className="team-stat-card">
           <div className="team-stat-icon purple">🏆</div>
           <div>
-            <p>Total Matches</p>
-            <h2>789</h2>
+            <p>Showing</p>
+            <h2>{teams.length}</h2>
           </div>
         </div>
 
@@ -75,7 +83,7 @@ function Teams() {
           <div className="team-stat-icon green">📊</div>
           <div>
             <p>Highest Wins</p>
-            <h2>78</h2>
+            <h2>{topTeamWins || '—'}</h2>
           </div>
         </div>
 
@@ -83,24 +91,135 @@ function Teams() {
           <div className="team-stat-icon orange">⭐</div>
           <div>
             <p>Best Win Rate</p>
-            <h2>66%</h2>
+            <h2>{bestWinRate ? `${bestWinRate}%` : '—'}</h2>
+          </div>
+        </div>
+      </div>
+
+      {/* Head-to-Head Comparison */}
+      <div className="teams-section" style={{ marginBottom: '24px' }}>
+        <div className="teams-section-heading">
+          <div>
+            <h2>Head-to-Head Comparison</h2>
+            <p>Compare any two teams directly from the database</p>
           </div>
         </div>
 
+        <div className="teams-controls">
+          <select value={team1} onChange={(e) => setTeam1(e.target.value)}>
+            {dropdownTeams.map((t) => (
+              <option key={`t1-${t.name}`} value={t.name}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+
+          <select value={team2} onChange={(e) => setTeam2(e.target.value)}>
+            {dropdownTeams.map((t) => (
+              <option key={`t2-${t.name}`} value={t.name}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+
+          <select value={h2hFormat} onChange={(e) => setH2hFormat(e.target.value)}>
+            <option value="All">All Formats</option>
+            <option value="ODI">ODI</option>
+            <option value="T20">T20</option>
+            <option value="Test">Test</option>
+            <option value="IT20">IT20</option>
+            <option value="ODM">ODM</option>
+            <option value="MDM">MDM</option>
+          </select>
+        </div>
+
+        {h2hQuery.isLoading && <p>Loading head-to-head...</p>}
+        {h2hQuery.error && <ApiErrorBanner error={h2hQuery.error} />}
+
+        {h2hQuery.data && (
+          <div>
+            <div className="teams-overview" style={{ marginTop: '12px' }}>
+              <div className="team-stat-card">
+                <div>
+                  <p>Total Matches</p>
+                  <h2>{h2hQuery.data.total_matches}</h2>
+                </div>
+              </div>
+              <div className="team-stat-card">
+                <div>
+                  <p>{h2hQuery.data.team1} Wins</p>
+                  <h2>{h2hQuery.data.team1_wins}</h2>
+                </div>
+              </div>
+              <div className="team-stat-card">
+                <div>
+                  <p>{h2hQuery.data.team2} Wins</p>
+                  <h2>{h2hQuery.data.team2_wins}</h2>
+                </div>
+              </div>
+              <div className="team-stat-card">
+                <div>
+                  <p>Tie / No Result</p>
+                  <h2>{h2hQuery.data.ties_or_no_results}</h2>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ width: '100%', height: 220, marginTop: '12px' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={h2hChartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="wins" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {h2hQuery.data.recent_matches.length > 0 && (
+              <div style={{ marginTop: '16px', overflowX: 'auto' }}>
+                <h3>Recent Meetings</h3>
+                <table className="matches-table" style={{ width: '100%', marginTop: '8px' }}>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Format</th>
+                      <th>Venue</th>
+                      <th>Winner</th>
+                      <th>Scorecard</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {h2hQuery.data.recent_matches.map((m) => (
+                      <tr key={m.match_id}>
+                        <td>{m.date || '--'}</td>
+                        <td>{m.match_type || '--'}</td>
+                        <td>{m.venue || '--'}</td>
+                        <td>{m.winner || 'Tie / NR'}</td>
+                        <td>
+                          <Link to={`/matches/${m.match_id}`}>View →</Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Team List */}
       <div className="teams-section">
-
         <div className="teams-section-heading">
           <div>
-            <h2>International Teams</h2>
-            <p>Compare team performance and records</p>
+            <h2>All Teams</h2>
+            <p>Live match records sorted by matches played</p>
           </div>
-          <span className="teams-count">{filteredTeams.length} Teams</span>
+          <span className="teams-count">{teams.length} Teams</span>
         </div>
 
-        {/* Search and Filter */}
         <div className="teams-controls">
           <input
             type="text"
@@ -108,74 +227,61 @@ function Teams() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+        </div>
 
-          <select
-            value={selectedTeam}
-            onChange={(e) => setSelectedTeam(e.target.value)}
-          >
-            <option value="All">All Teams</option>
-            {teams.map((team) => (
-              <option key={team.shortName} value={team.country}>
-                {team.name}
-              </option>
+        {teamsQuery.isLoading ? (
+          <p>Loading teams...</p>
+        ) : (
+          <div className="teams-grid">
+            {teams.map((team, idx) => (
+              <div className="team-card" key={team.name}>
+                <div className="team-card-top">
+                  <div
+                    className="team-logo"
+                    style={{ background: COLORS[idx % COLORS.length] }}
+                  >
+                    {getShortName(team.name)}
+                  </div>
+
+                  <span className="team-win-rate">
+                    {team.win_rate}% Win Rate
+                  </span>
+                </div>
+
+                <h3>{team.name}</h3>
+
+                <div className="team-record">
+                  <div>
+                    <span>Matches</span>
+                    <strong>{team.matches}</strong>
+                  </div>
+                  <div>
+                    <span>Wins</span>
+                    <strong className="team-wins">{team.wins}</strong>
+                  </div>
+                  <div>
+                    <span>Other</span>
+                    <strong className="team-losses">
+                      {team.matches - team.wins}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="team-progress">
+                  <div
+                    className="team-progress-fill"
+                    style={{ width: `${team.win_rate}%` }}
+                  ></div>
+                </div>
+              </div>
             ))}
-          </select>
-        </div>
 
-        {/* Team Cards */}
-        <div className="teams-grid">
-
-          {filteredTeams.map((team) => (
-            <div className="team-card" key={team.shortName}>
-
-              <div className="team-card-top">
-                <div
-                  className="team-logo"
-                  style={{ background: team.color }}
-                >
-                  {team.shortName}
-                </div>
-
-                <span className="team-win-rate">
-                  {team.winRate}% Win Rate
-                </span>
-              </div>
-
-              <h3>{team.name}</h3>
-              <p className="team-country">{team.country}</p>
-
-              <div className="team-record">
-                <div>
-                  <span>Matches</span>
-                  <strong>{team.matches}</strong>
-                </div>
-                <div>
-                  <span>Wins</span>
-                  <strong className="team-wins">{team.wins}</strong>
-                </div>
-                <div>
-                  <span>Losses</span>
-                  <strong className="team-losses">{team.losses}</strong>
-                </div>
-              </div>
-
-              <div className="team-progress">
-                <div
-                  className="team-progress-fill"
-                  style={{ width: `${team.winRate}%` }}
-                ></div>
-              </div>
-
-            </div>
-          ))}
-
-          {filteredTeams.length === 0 && (
-            <p className="teams-empty">No teams found.</p>
-          )}
-
-        </div>
+            {!teamsQuery.isLoading && teams.length === 0 && (
+              <p className="teams-empty">No teams found.</p>
+            )}
+          </div>
+        )}
       </div>
-
     </div>
   )
 }
