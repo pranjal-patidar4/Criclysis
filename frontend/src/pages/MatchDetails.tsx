@@ -2,7 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import "./MatchDetails.css";
 
 function MatchesDetail() {
-  const { id } = useParams();
+  const { matchId } = useParams();
 
   return (
     <div className="match-detail-page">
@@ -38,7 +38,7 @@ function MatchesDetail() {
 
           <div className="match-score">
             <h2>VS</h2>
-            <span>Match ID: {id}</span>
+            <span>Match ID: {matchId}</span>
           </div>
 
           <div className="match-team">

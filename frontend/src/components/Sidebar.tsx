@@ -14,6 +14,7 @@ function Sidebar() {
     localStorage.removeItem('access_token')
     localStorage.removeItem('user_name')
     localStorage.removeItem('user_id')
+    localStorage.removeItem('guest_mode')
     setIsOpen(false)
     navigate('/login')
   }
@@ -73,7 +74,7 @@ function Sidebar() {
         <nav className="sidebar-nav">
 
           <NavLink
-            to="/"
+            to="/dashboard"
             end
             onClick={closeSidebar}
             className={({ isActive }) =>

@@ -28,7 +28,7 @@ function Login() {
     localStorage.setItem('user_id', 'demo-user')
     localStorage.removeItem('guest_mode')
 
-    navigate('/')
+    navigate('/dashboard')
   }
 
   const handleGuestLogin = () => {

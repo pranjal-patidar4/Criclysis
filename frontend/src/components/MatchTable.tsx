@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 interface Match {
-  id: number
+  match_id: number
   teams: string
   date: string
   format: string
@@ -26,13 +26,13 @@ function MatchTable({ matches }: MatchTableProps) {
 
       <tbody>
         {matches.map((match) => (
-          <tr key={match.id}>
-            <td>{match.id}</td>
+          <tr key={match.match_id}>
+            <td>{match.match_id}</td>
             <td>{match.teams}</td>
             <td>{match.date}</td>
             <td>{match.format}</td>
             <td>
-              <Link to={`/matches/${match.id}`}>
+              <Link to={`/matches/${match.match_id}`}>
                 View Details
               </Link>
             </td>
