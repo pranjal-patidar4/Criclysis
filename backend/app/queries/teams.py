@@ -2,7 +2,12 @@ import sqlite3
 from typing import Optional
 
 
-def list_teams(conn: sqlite3.Connection, search: Optional[str] = None, limit: int = 50) -> dict:
+def list_teams(
+    conn: sqlite3.Connection,
+    search: Optional[str] = None,
+    page: int = 1,
+    limit: int = 12,
+) -> dict:
     rows = conn.execute(
         """
         SELECT team, COUNT(*) AS matches, SUM(is_win) AS wins
@@ -35,9 +40,16 @@ def list_teams(conn: sqlite3.Connection, search: Optional[str] = None, limit: in
             }
         )
 
+    total_teams = len(items)
+    total_pages = (total_teams + limit - 1) // limit if total_teams else 0
+    offset = (page - 1) * limit
+
     return {
-        "total_teams": len(items),
-        "teams": items[:limit],
+        "page": page,
+        "limit": limit,
+        "total_teams": total_teams,
+        "total_pages": total_pages,
+        "teams": items[offset : offset + limit],
     }
 
 

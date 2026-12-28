@@ -24,18 +24,20 @@ function getShortName(name: string): string {
 
 function Teams() {
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [team1, setTeam1] = useState('India')
   const [team2, setTeam2] = useState('Australia')
   const [h2hFormat, setH2hFormat] = useState('All')
 
-  const teamsQuery = useTeams(search, 60)
-  const allTeamsQuery = useTeams('', 100)
+  const teamsQuery = useTeams(search, page, 12)
+  const allTeamsQuery = useTeams('', 1, 100)
   const h2hQuery = useHeadToHead(team1, team2, h2hFormat)
 
   const teams = teamsQuery.data?.teams ?? []
+  const totalPages = Math.max(1, teamsQuery.data?.total_pages ?? 1)
   const dropdownTeams = allTeamsQuery.data?.teams ?? []
-  const topTeamWins = teams.reduce((max, t) => Math.max(max, t.wins), 0)
-  const bestWinRate = teams.reduce((max, t) => Math.max(max, t.win_rate), 0)
+  const topTeamWins = dropdownTeams.reduce((max, t) => Math.max(max, t.wins), 0)
+  const bestWinRate = dropdownTeams.reduce((max, t) => Math.max(max, t.win_rate), 0)
 
   const h2hChartData = h2hQuery.data
     ? [
@@ -225,7 +227,10 @@ function Teams() {
             type="text"
             placeholder="Search team..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
           />
         </div>
 
@@ -281,6 +286,39 @@ function Teams() {
             )}
           </div>
         )}
+
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: '22px',
+            flexWrap: 'wrap',
+            gap: '10px',
+          }}
+        >
+          <span>
+            Page {page} of {totalPages} ({teamsQuery.data?.total_teams ?? 0} teams)
+          </span>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              className="utility-btn pagination-btn"
+              disabled={page <= 1 || teamsQuery.isFetching}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className="utility-btn pagination-btn"
+              disabled={page >= totalPages || teamsQuery.isFetching}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   )

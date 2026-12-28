@@ -192,22 +192,29 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  white-space: nowrap;
 }
 
 .matches-table th {
-  padding: 16px 14px;
+  padding: 13px 10px;
   background: #edf2ff;
   color: #52679d;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .matches-table td {
-  padding: 17px 14px;
+  padding: 14px 10px;
   border-bottom: 1px solid #edf1fa;
   color: #71809d;
   font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .matches-table {
+    min-width: 620px;
+    white-space: nowrap;
+  }
 }
 
 .matches-table tbody tr:last-child td {

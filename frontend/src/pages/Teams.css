@@ -1,9 +1,11 @@
 /* Teams Page */
 
 .teams-page {
-  padding: 30px;
+  padding: 28px;
   min-height: 100vh;
-  background: #f5f7fc;
+  background: var(--bg-page, #f5f7fc);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Header */
@@ -30,6 +32,7 @@
 .teams-header h1 {
   font-size: 29px;
   margin: 10px 0;
+  color: #ffffff;
 }
 
 .teams-header p {

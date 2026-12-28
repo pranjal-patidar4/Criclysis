@@ -65,6 +65,13 @@ def get_overview(conn: sqlite3.Connection, match_type: Optional[str] = None) -> 
     }
 
 
+def _has_leaderboard_cache(conn: sqlite3.Connection) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='leaderboard_cache'"
+    ).fetchone()
+    return row is not None
+
+
 def get_leaderboard(
     conn: sqlite3.Connection,
     metric: Literal["runs", "wickets"] = "runs",
@@ -74,6 +81,74 @@ def get_leaderboard(
     page: int = 1,
     limit: int = 10,
 ) -> dict:
+    offset = (page - 1) * limit
+
+    # Fast path using pre-computed summary table when no season filter is applied
+    if not season and _has_leaderboard_cache(conn):
+        fmt_key = match_type or "ALL"
+        if metric == "runs":
+            rows = conn.execute(
+                """
+                SELECT player_id, player_name, matches, balls, runs
+                FROM leaderboard_cache
+                WHERE metric = 'runs' AND match_type = ? AND matches >= ?
+                ORDER BY runs DESC
+                LIMIT ? OFFSET ?
+                """,
+                (fmt_key, min_matches, limit, offset),
+            ).fetchall()
+            results = [
+                {
+                    "player_id": r["player_id"],
+                    "player_name": r["player_name"],
+                    "matches": r["matches"],
+                    "balls": r["balls"],
+                    "runs": r["runs"],
+                    "wickets": None,
+                    "strike_rate": round((r["runs"] * 100.0 / r["balls"]), 2) if r["balls"] else 0.0,
+                    "economy": None,
+                }
+                for r in rows
+            ]
+        else:
+            rows = conn.execute(
+                """
+                SELECT player_id, player_name, matches, balls, runs AS runs_conceded, wickets
+                FROM leaderboard_cache
+                WHERE metric = 'wickets' AND match_type = ? AND matches >= ?
+                ORDER BY wickets DESC, runs_conceded ASC
+                LIMIT ? OFFSET ?
+                """,
+                (fmt_key, min_matches, limit, offset),
+            ).fetchall()
+            results = [
+                {
+                    "player_id": r["player_id"],
+                    "player_name": r["player_name"],
+                    "matches": r["matches"],
+                    "balls": r["balls"],
+                    "runs": None,
+                    "wickets": r["wickets"],
+                    "strike_rate": None,
+                    "economy": (
+                        round((r["runs_conceded"] * 6.0 / r["balls"]), 2)
+                        if r["balls"]
+                        else 0.0
+                    ),
+                }
+                for r in rows
+            ]
+
+        return {
+            "metric": metric,
+            "match_type": match_type,
+            "season": season,
+            "min_matches": min_matches,
+            "page": page,
+            "limit": limit,
+            "results": results,
+        }
+
     conditions = []
     params: list = []
 
@@ -87,7 +162,6 @@ def get_leaderboard(
 
     where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
     join_clause = "JOIN matches m ON m.match_id = d.match_id" if conditions else ""
-    offset = (page - 1) * limit
 
     if metric == "runs":
         rows = conn.execute(

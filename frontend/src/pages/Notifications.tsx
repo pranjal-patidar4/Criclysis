@@ -150,7 +150,7 @@ function Notifications() {
                   <p>{item.body}</p>
                 </div>
 
-                <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                <div className="notif-actions">
                   {item.link && (
                     <Link
                       to={item.link}

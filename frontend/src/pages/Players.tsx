@@ -101,7 +101,15 @@ function Players() {
           className="players-list-section"
           style={{ marginBottom: '24px' }}
         >
-          <div className="players-section-heading">
+          <div
+            className="players-section-heading"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '12px',
+            }}
+          >
             <div>
               <h2>
                 {batting.data?.player_name ||
@@ -112,13 +120,9 @@ function Players() {
             </div>
             <button
               type="button"
+              className="utility-btn"
               onClick={() => setSelectedPlayerId(null)}
-              style={{
-                padding: '8px 14px',
-                borderRadius: '8px',
-                border: '1px solid #d1d5db',
-                cursor: 'pointer',
-              }}
+              style={{ flexShrink: 0 }}
             >
               Close
             </button>
@@ -236,7 +240,10 @@ function Players() {
               <div
                 className="player-card"
                 key={player.player_id}
-                onClick={() => setSelectedPlayerId(player.player_id)}
+                onClick={() => {
+                  setSelectedPlayerId(player.player_id)
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
                 style={{
                   cursor: 'pointer',
                   outline:

@@ -1,9 +1,11 @@
 /* Main Page */
 
 .players-page {
-  padding: 30px;
-  background: #f5f7fc;
+  padding: 28px;
+  background: var(--bg-page, #f5f7fc);
   min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Blue Header */

@@ -40,6 +40,15 @@ function Settings() {
 
   const [prefs, setPrefs] = useState<Preferences>(loadPrefs)
   const [prefsMsg, setPrefsMsg] = useState('')
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    localStorage.getItem('criclysis_theme') === 'dark' ? 'dark' : 'light',
+  )
+
+  const toggleTheme = (next: 'light' | 'dark') => {
+    setTheme(next)
+    localStorage.setItem('criclysis_theme', next)
+    document.documentElement.setAttribute('data-theme', next)
+  }
 
   const handleProfileSave = async (e: FormEvent) => {
     e.preventDefault()
@@ -224,9 +233,32 @@ function Settings() {
         </div>
 
         <div className="utility-card">
+          <h2>Appearance (Dark Mode)</h2>
+          <p className="utility-sub">
+            Switch between Light and Dark theme across Criclysis.
+          </p>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={`utility-btn ${theme === 'light' ? 'primary' : ''}`}
+              onClick={() => toggleTheme('light')}
+            >
+              ☀ Light Mode
+            </button>
+            <button
+              type="button"
+              className={`utility-btn ${theme === 'dark' ? 'primary' : ''}`}
+              onClick={() => toggleTheme('dark')}
+            >
+              🌙 Dark Mode
+            </button>
+          </div>
+        </div>
+
+        <div className="utility-card">
           <h2>System & Session</h2>
           <p className="utility-sub">Active backend API connection</p>
-          <p style={{ fontSize: '14px', wordBreak: 'break-all' }}>
+          <p style={{ fontSize: '14px', wordBreak: 'break-all', marginBottom: '18px' }}>
             <strong>API Base URL:</strong> <code>{API_BASE_URL}</code>
           </p>
           <button

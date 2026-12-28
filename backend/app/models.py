@@ -188,7 +188,10 @@ class TeamSummary(BaseModel):
 
 
 class TeamListResponse(BaseModel):
+    page: int = 1
+    limit: int = 12
     total_teams: int
+    total_pages: int = 1
     teams: list[TeamSummary]
 
 

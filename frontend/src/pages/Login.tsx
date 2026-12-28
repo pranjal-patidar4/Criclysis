@@ -130,7 +130,7 @@ function Login() {
           </div>
 
           <p className="signup-text">
-            Don't have an account?
+            Don't have an account?{' '}
             <Link to="/signup">Sign Up</Link>
           </p>
         </div>

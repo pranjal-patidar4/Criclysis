@@ -196,6 +196,23 @@
   cursor: pointer;
 }
 
+.guest-login-button {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 16px;
+  border: 1px solid #d5ddf5;
+  border-radius: 8px;
+  background: #f5f7ff;
+  color: #315ed0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guest-login-button:hover {
+  background: #eaf0ff;
+}
+
 .login-button:hover {
   opacity: 0.9;
 }

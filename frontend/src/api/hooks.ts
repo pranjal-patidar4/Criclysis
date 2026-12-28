@@ -115,13 +115,18 @@ export function usePlayerBowling(playerId: string | null) {
   })
 }
 
-export function useTeams(search = '', limit = 60) {
+export function useTeams(search = '', page = 1, limit = 12) {
   return useQuery({
-    queryKey: ['teams', search, limit],
+    queryKey: ['teams', search, page, limit],
     queryFn: () =>
       apiFetch<TeamListResponse>('/teams', {
-        params: { search: search.trim() || undefined, limit },
+        params: {
+          search: search.trim() || undefined,
+          page,
+          limit,
+        },
       }),
+    placeholderData: (prev) => prev,
     staleTime: 60_000,
   })
 }

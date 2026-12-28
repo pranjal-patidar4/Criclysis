@@ -101,6 +101,7 @@
 .match-team h2 {
   font-size: 21px;
   margin: 12px 0 5px;
+  color: #ffffff;
 }
 
 .match-team p {
@@ -148,12 +149,18 @@
 
 .match-info-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: rgba(255,255,255,0.12);
   border-radius: 12px;
-  padding: 18px 10px;
+  padding: 18px 14px;
   text-align: center;
-  gap: 10px;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .match-info-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .match-info-strip div {
@@ -173,6 +180,12 @@
 }
 
 /* Section Heading */
+
+.match-detail-page .match-stat-card {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
 
 .match-section-title {
   margin: 30px 0 18px;

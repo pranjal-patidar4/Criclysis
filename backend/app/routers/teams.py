@@ -14,14 +14,15 @@ router = APIRouter(prefix="/teams", tags=["Teams"])
 @router.get("", response_model=TeamListResponse)
 def get_teams(
     search: Optional[str] = None,
-    limit: int = Query(50, ge=1, le=200),
+    page: int = Query(1, ge=1),
+    limit: int = Query(12, ge=1, le=200),
     token: str = Query(...),
 ):
     require_auth(token)
 
     connection = get_connection()
     try:
-        return list_teams(connection, search=search, limit=limit)
+        return list_teams(connection, search=search, page=page, limit=limit)
     finally:
         connection.close()
 

@@ -162,7 +162,10 @@ export interface TeamSummary {
 }
 
 export interface TeamListResponse {
+  page: number
+  limit: number
   total_teams: number
+  total_pages: number
   teams: TeamSummary[]
 }
 
