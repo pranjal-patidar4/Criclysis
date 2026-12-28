@@ -10,22 +10,28 @@
 
 /* Light Theme Variables */
 :root {
-  --bg-page: #f5f7fb;
+  color-scheme: light;
+  --bg-page: #f4f6fc;
   --bg-surface: #ffffff;
   --bg-muted: #f8fafc;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --border-color: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, 0.12);
 }
 
 /* Dark Theme Variables */
 :root[data-theme="dark"] {
-  --bg-page: #0b1120;
+  color-scheme: dark;
+  --bg-page: #090e1a;
   --bg-surface: #111827;
-  --bg-muted: #1e293b;
+  --bg-muted: #1a2436;
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --border-color: #293548;
+  --border-color: #243247;
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.18);
 }
 
 /* Body */
@@ -45,43 +51,49 @@ h1, h2, h3, h4, h5, h6 {
   color: inherit;
 }
 
-/* Links */
 a {
   text-decoration: none;
   color: inherit;
 }
 
-/* Buttons */
 button {
   font-family: inherit;
   cursor: pointer;
 }
 
-/* Images */
 img {
   max-width: 100%;
   display: block;
 }
 
-/* Consistent full-width layout across pages */
-.dashboard-main {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  background: var(--bg-page);
-}
+/* =========================================================
+   DARK MODE POLISH
+   ========================================================= */
 
-/* Global Dark Mode overrides across existing page styles */
+:root[data-theme="dark"] .dashboard-layout,
+:root[data-theme="dark"] .dashboard-main,
 :root[data-theme="dark"] .dashboard-content,
 :root[data-theme="dark"] .matches-page,
 :root[data-theme="dark"] .match-detail-page,
 :root[data-theme="dark"] .players-page,
 :root[data-theme="dark"] .teams-page,
-:root[data-theme="dark"] .utility-page {
-  background: var(--bg-page);
-  color: var(--text-primary);
+:root[data-theme="dark"] .utility-page,
+:root[data-theme="dark"] .login-page,
+:root[data-theme="dark"] .signup-page,
+:root[data-theme="dark"] .login-form-section,
+:root[data-theme="dark"] .signup-form-section,
+:root[data-theme="dark"] .signup-header {
+  background: var(--bg-page) !important;
+  background-image: none !important;
+  color: var(--text-primary) !important;
 }
 
+:root[data-theme="dark"] .app-sidebar {
+  background: linear-gradient(180deg, #0b1224 0%, #101b38 55%, #172554 100%) !important;
+  border-right: 1px solid #1e293b;
+}
+
+/* Primary elevated surfaces */
 :root[data-theme="dark"] .stat-card,
 :root[data-theme="dark"] .panel,
 :root[data-theme="dark"] .match-stat-card,
@@ -97,30 +109,212 @@ img {
 :root[data-theme="dark"] .utility-card,
 :root[data-theme="dark"] .utility-kpi,
 :root[data-theme="dark"] .quick-link,
-:root[data-theme="dark"] .topbar input,
+:root[data-theme="dark"] .login-form-box,
+:root[data-theme="dark"] .signup-card,
 :root[data-theme="dark"] .back-match-btn {
   background: var(--bg-surface) !important;
+  background-image: none !important;
   color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+}
+
+:root[data-theme="dark"] .stat-card:hover,
+:root[data-theme="dark"] .match-stat-card:hover,
+:root[data-theme="dark"] .player-card:hover,
+:root[data-theme="dark"] .team-card:hover {
+  border-color: #4f46e5 !important;
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.16) !important;
+}
+
+/* Crisp primary text */
+:root[data-theme="dark"] .stat-card h2,
+:root[data-theme="dark"] .panel-heading h3,
+:root[data-theme="dark"] .player-info strong,
+:root[data-theme="dark"] .player-runs strong,
+:root[data-theme="dark"] .quick-link strong,
+:root[data-theme="dark"] .match-stat-card h2,
+:root[data-theme="dark"] .matches-section-heading h2,
+:root[data-theme="dark"] .match-detail-header h1,
+:root[data-theme="dark"] .match-section-title h2,
+:root[data-theme="dark"] .match-analysis-card h2,
+:root[data-theme="dark"] .match-scorecard-card h2,
+:root[data-theme="dark"] .match-scorecard-card h3,
+:root[data-theme="dark"] .player-stat-card h2,
+:root[data-theme="dark"] .players-section-heading h2,
+:root[data-theme="dark"] .player-card h3,
+:root[data-theme="dark"] .team-stat-card h2,
+:root[data-theme="dark"] .teams-section-heading h2,
+:root[data-theme="dark"] .team-card h3,
+:root[data-theme="dark"] .team-record strong,
+:root[data-theme="dark"] .utility-card h2,
+:root[data-theme="dark"] .utility-kpi h2,
+:root[data-theme="dark"] .notif-item h3,
+:root[data-theme="dark"] .login-form-box h1,
+:root[data-theme="dark"] .signup-card h2,
+:root[data-theme="dark"] .signup-logo {
+  color: #f8fafc !important;
+}
+
+/* Soft muted labels */
+:root[data-theme="dark"] .stat-card p,
+:root[data-theme="dark"] .panel-heading p,
+:root[data-theme="dark"] .player-info span,
+:root[data-theme="dark"] .player-runs span,
+:root[data-theme="dark"] .quick-link small,
+:root[data-theme="dark"] .match-stat-card h3,
+:root[data-theme="dark"] .matches-section-heading p,
+:root[data-theme="dark"] .matches-pagination span,
+:root[data-theme="dark"] .match-detail-header p,
+:root[data-theme="dark"] .match-breadcrumb,
+:root[data-theme="dark"] .match-section-title p,
+:root[data-theme="dark"] .match-analysis-card p,
+:root[data-theme="dark"] .match-scorecard-card > p,
+:root[data-theme="dark"] .match-stat-card span,
+:root[data-theme="dark"] .match-stat-card p,
+:root[data-theme="dark"] .player-stat-card span,
+:root[data-theme="dark"] .player-stat-card p,
+:root[data-theme="dark"] .players-section-heading p,
+:root[data-theme="dark"] .player-country,
+:root[data-theme="dark"] .team-stat-card p,
+:root[data-theme="dark"] .teams-section-heading p,
+:root[data-theme="dark"] .team-record span,
+:root[data-theme="dark"] .notif-item p,
+:root[data-theme="dark"] .utility-sub,
+:root[data-theme="dark"] .utility-kpi span,
+:root[data-theme="dark"] .utility-kpi small,
+:root[data-theme="dark"] .settings-form label,
+:root[data-theme="dark"] .login-subtitle,
+:root[data-theme="dark"] .login-form-box form > label,
+:root[data-theme="dark"] .signup-subtitle,
+:root[data-theme="dark"] .signup-field label,
+:root[data-theme="dark"] .signup-header p,
+:root[data-theme="dark"] .signup-terms {
+  color: #94a3b8 !important;
+}
+
+/* Soft borders & dividers */
+:root[data-theme="dark"] .player-row,
+:root[data-theme="dark"] .team-record {
   border-color: var(--border-color) !important;
+}
+
+:root[data-theme="dark"] .icon-button {
+  background: #1a2436 !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #2b3a55 !important;
+}
+
+:root[data-theme="dark"] .quick-link:hover {
+  background: #1a2436 !important;
+  border-color: #6366f1 !important;
+}
+
+:root[data-theme="dark"] .quick-icon,
+:root[data-theme="dark"] .player-initials,
+:root[data-theme="dark"] .match-count,
+:root[data-theme="dark"] .teams-count {
+  background: #1a2436 !important;
+  background-image: none !important;
+  color: #a5b4fc !important;
+  border: 1px solid #2b3a55;
+}
+
+:root[data-theme="dark"] .stat-icon.blue,
+:root[data-theme="dark"] .team-stat-icon.blue,
+:root[data-theme="dark"] .matches-stats .stat-icon {
+  background: rgba(59, 130, 246, 0.18) !important;
+  background-image: none !important;
+  color: #93c5fd !important;
+}
+
+:root[data-theme="dark"] .stat-icon.purple,
+:root[data-theme="dark"] .team-stat-icon.purple {
+  background: rgba(139, 92, 246, 0.18) !important;
+  color: #c4b5fd !important;
+}
+
+:root[data-theme="dark"] .stat-icon.green,
+:root[data-theme="dark"] .team-stat-icon.green {
+  background: rgba(34, 197, 94, 0.18) !important;
+  color: #86efac !important;
+}
+
+:root[data-theme="dark"] .stat-icon.pink {
+  background: rgba(236, 72, 153, 0.18) !important;
+  color: #f9a8d4 !important;
+}
+
+:root[data-theme="dark"] .team-stat-icon.orange {
+  background: rgba(249, 115, 22, 0.18) !important;
+  color: #fdba74 !important;
+}
+
+:root[data-theme="dark"] .team-progress {
+  background: #1e293b !important;
+}
+
+:root[data-theme="dark"] .format-badge.odi,
+:root[data-theme="dark"] .format-badge.odm {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+}
+
+:root[data-theme="dark"] .format-badge.t20,
+:root[data-theme="dark"] .format-badge.it20 {
+  background: rgba(139, 92, 246, 0.22);
+  color: #c4b5fd;
+  border: 1px solid rgba(167, 139, 250, 0.25);
+}
+
+:root[data-theme="dark"] .format-badge.test,
+:root[data-theme="dark"] .format-badge.mdm {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.25);
+}
+
+:root[data-theme="dark"] .view-match-link,
+:root[data-theme="dark"] .panel-heading a,
+:root[data-theme="dark"] .match-breadcrumb a,
+:root[data-theme="dark"] .quick-link .arrow,
+:root[data-theme="dark"] .signup-text a,
+:root[data-theme="dark"] .signup-header a {
+  color: #818cf8 !important;
+}
+
+/* Tables */
+:root[data-theme="dark"] .matches-table-wrapper,
+:root[data-theme="dark"] .admin-table-wrap {
+  border-color: var(--border-color) !important;
+  background: var(--bg-surface) !important;
 }
 
 :root[data-theme="dark"] .matches-table th,
 :root[data-theme="dark"] .admin-table th {
-  background: #1e293b !important;
+  background: #1a2436 !important;
   color: #cbd5e1 !important;
+  border-bottom: 1px solid var(--border-color) !important;
 }
 
 :root[data-theme="dark"] .matches-table td,
-:root[data-theme="dark"] .admin-table td,
-:root[data-theme="dark"] .match-teams {
-  color: #e2e8f0 !important;
-  border-bottom-color: var(--border-color) !important;
+:root[data-theme="dark"] .admin-table td {
+  color: #cbd5e1 !important;
+  border-bottom: 1px solid #1e293b !important;
 }
 
-:root[data-theme="dark"] .matches-table tbody tr:hover {
-  background: #1a2436 !important;
+:root[data-theme="dark"] .matches-table .match-teams {
+  color: #f1f5f9 !important;
 }
 
+:root[data-theme="dark"] .matches-table tbody tr:hover,
+:root[data-theme="dark"] .admin-table tbody tr:hover {
+  background: rgba(99, 102, 241, 0.08) !important;
+}
+
+/* Inputs, selects & focus rings */
+:root[data-theme="dark"] .topbar input,
 :root[data-theme="dark"] .matches-page input,
 :root[data-theme="dark"] .matches-page select,
 :root[data-theme="dark"] .players-filters input,
@@ -130,63 +324,114 @@ img {
 :root[data-theme="dark"] .settings-form input,
 :root[data-theme="dark"] .settings-form select,
 :root[data-theme="dark"] .utility-input,
-:root[data-theme="dark"] .panel-heading select {
-  background: #1e293b !important;
+:root[data-theme="dark"] .panel-heading select,
+:root[data-theme="dark"] .login-form-box form > input,
+:root[data-theme="dark"] .signup-field input {
+  background: #1a2436 !important;
   color: #f1f5f9 !important;
-  border-color: #334155 !important;
+  border-color: #2b3a55 !important;
 }
 
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+  outline: none;
+}
+
+:root[data-theme="dark"] input::placeholder {
+  color: #64748b !important;
+}
+
+/* Recharts dark mode */
+:root[data-theme="dark"] .recharts-default-tooltip {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+  border-radius: 10px !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+}
+
+:root[data-theme="dark"] .recharts-tooltip-label,
+:root[data-theme="dark"] .recharts-tooltip-item {
+  color: #e2e8f0 !important;
+}
+
+:root[data-theme="dark"] .recharts-cartesian-axis-tick-value {
+  fill: #94a3b8 !important;
+}
+
+:root[data-theme="dark"] .recharts-cartesian-grid line {
+  stroke: #1e293b !important;
+}
+
+/* Notifications, badges & buttons */
 :root[data-theme="dark"] .notif-item {
-  background: #1e293b;
-  border-color: #334155;
+  background: #1a2436;
+  border-color: #2b3a55;
 }
 
 :root[data-theme="dark"] .notif-item.unread {
-  background: #1e2647;
-  border-color: #4f46e5;
+  background: #1c2547;
+  border-color: #6366f1;
 }
 
-:root[data-theme="dark"] .notif-item h3,
-:root[data-theme="dark"] .utility-card h2,
-:root[data-theme="dark"] .utility-kpi h2,
-:root[data-theme="dark"] .player-card h3,
-:root[data-theme="dark"] .team-card h3,
-:root[data-theme="dark"] .team-stat-card h2,
-:root[data-theme="dark"] .player-stat-card h2,
-:root[data-theme="dark"] .match-stat-card h2,
-:root[data-theme="dark"] .match-section-title h2,
-:root[data-theme="dark"] .match-analysis-card h2,
-:root[data-theme="dark"] .match-scorecard-card h2,
-:root[data-theme="dark"] .match-detail-header h1,
-:root[data-theme="dark"] .matches-section-heading h2 {
+:root[data-theme="dark"] .utility-btn:not(.primary):not(.danger),
+:root[data-theme="dark"] .social-login button,
+:root[data-theme="dark"] .guest-login-button,
+:root[data-theme="dark"] .matches-pagination button,
+:root[data-theme="dark"] .pagination-btn {
+  background: #1a2436 !important;
   color: #f1f5f9 !important;
+  border-color: #2b3a55 !important;
 }
 
-:root[data-theme="dark"] .notif-item p,
-:root[data-theme="dark"] .utility-sub,
-:root[data-theme="dark"] .utility-kpi span,
-:root[data-theme="dark"] .utility-kpi small,
-:root[data-theme="dark"] .settings-form label,
-:root[data-theme="dark"] .team-stat-card p,
-:root[data-theme="dark"] .player-stat-card span,
-:root[data-theme="dark"] .player-country {
-  color: #94a3b8 !important;
-}
-
-:root[data-theme="dark"] .utility-btn:not(.primary):not(.danger) {
-  background: #1e293b;
-  color: #f1f5f9;
-  border-color: #334155;
+:root[data-theme="dark"] .utility-btn:not(.primary):not(.danger):hover:not(:disabled),
+:root[data-theme="dark"] .guest-login-button:hover,
+:root[data-theme="dark"] .matches-pagination button:not(:disabled):hover {
+  background: #24324c !important;
+  border-color: #6366f1 !important;
 }
 
 :root[data-theme="dark"] .role-pill:not(.super_admin) {
-  background: #334155;
+  background: #2b3a55;
   color: #e2e8f0;
 }
 
-:root[data-theme="dark"] .matches-pagination button,
-:root[data-theme="dark"] .pagination-btn {
-  background: #1e293b;
-  color: #f1f5f9;
-  border-color: #334155;
+:root[data-theme="dark"] .utility-alert.success {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+:root[data-theme="dark"] .utility-alert.error {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] code {
+  background: #1a2436;
+  color: #a5b4fc;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* Smooth dark scrollbars */
+:root[data-theme="dark"] ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
