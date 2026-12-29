@@ -55,6 +55,20 @@ export async function apiFetch<T>(
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
+    const isRemoteSite =
+      typeof window !== 'undefined' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
+    const isLocalApi =
+      API_BASE_URL.includes('127.0.0.1') || API_BASE_URL.includes('localhost')
+
+    if (isRemoteSite && isLocalApi) {
+      throw new ApiError(
+        'Live backend API URL is not configured for this site yet (VITE_API_BASE_URL is missing).',
+        0,
+      )
+    }
+
     throw new ApiError(
       `Cannot reach the backend server (${API_BASE_URL}). Make sure FastAPI (uvicorn) is running.`,
       0,
